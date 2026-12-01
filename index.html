@@ -478,10 +478,14 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
 .list-head h3 { font-size: 15px; font-weight: 700; }
 .list-count { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--hover); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
 .list-actions { margin-left: auto; display: flex; gap: 4px; align-items: center; }
-.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; scroll-margin-top: 72px; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; scroll-margin-top: calc(var(--top-h) + env(safe-area-inset-top) + 10px); }
 .item-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: none; background: none; text-align: left; border-radius: 14px; min-height: 60px; }
 .item-head:hover { background: var(--side); }
-.item.open .item-head { border-radius: 14px 14px 0 0; }
+/* Carte dépliée : l'en-tête (numéro, nom, résumé) reste collé sous la barre du haut, pour savoir dans quelle unité on travaille. */
+.item.open .item-head { border-radius: 13px 13px 0 0; position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top)); z-index: 6; background: var(--card); min-height: 54px; padding-top: 8px; padding-bottom: 8px; box-shadow: 0 1px 0 var(--line); }
+.item.open .item-head:hover { background: var(--side); }
+.item.open .item-sum { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item.open .item-body { border-top: none; }
 .item-num { width: 28px; height: 28px; border-radius: 999px; background: var(--hover); color: var(--muted); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; font-variant-numeric: tabular-nums; }
 .item.open .item-num { background: var(--accent-soft); color: var(--accent); }
 .item-main { min-width: 0; flex: 1; display: block; }
@@ -524,7 +528,7 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
 .sheet-foot .btn-primary { min-width: 140px; }
 
 /* ---------- Toast, enchaînement des étapes, résumé du prix ---------- */
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); z-index: 2000; background: var(--ink); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; box-shadow: 0 10px 28px rgba(27, 27, 25, 0.28); max-width: calc(100vw - 32px); min-height: 44px; animation: wge-toast 0.18s ease-out; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); z-index: 2000; background: var(--ink); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; box-shadow: 0 10px 28px rgba(27, 27, 25, 0.28); width: max-content; max-width: calc(100vw - 32px); min-height: 44px; animation: wge-toast 0.18s ease-out; }
 .toast button { border: none; background: none; color: var(--accent-soft); font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
 .toast button:hover { background: rgba(255, 255, 255, 0.08); }
 @keyframes wge-toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -584,6 +588,7 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
   @page { size: A4 portrait; margin: 12mm 14mm; }
   body { background: white; margin: 0; font-size: 14px; line-height: normal; color: #1a1a1a; }
   .no-print, .app-top, .app-side, .app-nav, .pager, .toast, .sum-strip { display: none !important; }
+  .item-head { position: static !important; box-shadow: none !important; }
   .app-top, .app-main { margin-left: 0 !important; }
   .app-content { max-width: 900px !important; margin: 0 auto !important; padding: 20px 16px 60px !important; }
   .print-doc { display: block !important; }
@@ -1275,8 +1280,8 @@ function Icon({ name, size }) {
 
 // Notification discrète en bas d'écran, avec une action facultative (ex : Annuler).
 let wgeToastSink = null;
-function wgeToast(message, action) {
-  if (wgeToastSink) wgeToastSink({ message: message, action: action || null, id: Date.now() + Math.random() });
+function wgeToast(message, action, ms) {
+  if (wgeToastSink) wgeToastSink({ message: message, action: action || null, ms: ms || 0, id: Date.now() + Math.random() });
 }
 function ToastHost() {
   const [toast, setToast] = useState(null);
@@ -1285,7 +1290,7 @@ function ToastHost() {
     wgeToastSink = (t) => {
       setToast(t);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setToast(null), t.action ? 6000 : 3000);
+      timer.current = setTimeout(() => setToast(null), t.ms || (t.action ? 6000 : 3000));
     };
     return () => { wgeToastSink = null; clearTimeout(timer.current); };
   }, []);
@@ -1413,9 +1418,22 @@ function SwitchRow({ label, checked, onChange }) {
 
 // Carte repliable (pièces, unités extérieures) : en-tête avec numéro, titre et résumé.
 function ListItem({ id, num, title, summary, open, onToggle, footer, children }) {
+  const rootRef = useRef(null);
+  // Quand on referme une carte longue dont l'en-tête est collé en haut, on remonte sur la carte pour ne pas se retrouver plus bas dans la page.
+  function toggle() {
+    const el = rootRef.current;
+    if (open && el) {
+      const bar = document.querySelector(".app-top");
+      const limit = bar ? bar.getBoundingClientRect().bottom : 0;
+      if (el.getBoundingClientRect().top < limit) {
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (el.scrollIntoView) el.scrollIntoView({ block: "start" }); }));
+      }
+    }
+    onToggle();
+  }
   return (
-    <div className={"item" + (open ? " open" : "")} id={id}>
-      <button type="button" className="item-head" onClick={onToggle} aria-expanded={open}>
+    <div className={"item" + (open ? " open" : "")} id={id} ref={rootRef}>
+      <button type="button" className="item-head" onClick={toggle} aria-expanded={open}>
         <span className="item-num">{num}</span>
         <span className="item-main">
           <span className="item-title">{title}</span>
@@ -1570,39 +1588,101 @@ function AnnotationModal({ photo, onSave, onClose }) {
 /* ============================== SÉLECTEUR DE PHOTOS ============================== */
 // Téléphone ou tablette (écran tactile) : on propose Galerie et Appareil photo séparément.
 const WGE_IS_TOUCH = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-// Les photos du téléphone (souvent 4 à 12 Mo) sont réduites avant stockage : bord long 2560 px max,
-// JPEG qualité 85 %. Les petites images restent telles quelles. En cas d'échec, l'original est gardé.
-function wgeCompressImage(file) {
-  const original = () => fileToDataUrl(file).catch(() => null);
-  return new Promise(resolve => {
-    if (!file || (file.type && (file.type.indexOf("image/") !== 0 || /gif|svg/.test(file.type)))) { original().then(resolve); return; }
+// Formats d'image acceptés : tous (JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF, HEIC et HEIF des iPhone...).
+// Ordinateur : aucun filtre dans la fenêtre de choix, tous les fichiers sont proposés.
+// Téléphone : filtre "images" pour que la galerie s'ouvre directement sur les photos, extensions HEIC comprises.
+const WGE_IMG_ACCEPT = "image/*,.heic,.heif,.hif,.avif,.webp,.tif,.tiff,.bmp,.jfif";
+const WGE_IMG_EXT = /\.(jpe?g|jfif|png|gif|webp|avif|bmp|tiff?|heic|heif|hif|svg)$/i;
+function wgeIsHeicLike(file) {
+  return /^image\/hei[cf]/i.test(file.type || "") || /\.(heic|heif|hif)$/i.test(file.name || "");
+}
+// Un fichier est traité comme une image si son type ou son extension le dit. Sans type ni extension, on tente la lecture.
+function wgeLooksLikeImage(file) {
+  const t = file.type || "";
+  if (t.indexOf("image/") === 0) return true;
+  if (WGE_IMG_EXT.test(file.name || "")) return true;
+  return !t && !/\.[a-z0-9]{1,6}$/i.test(file.name || "");
+}
+// Les navigateurs qui ne lisent pas le HEIC (Chrome, Edge, Firefox, Android) chargent un convertisseur,
+// uniquement quand un fichier HEIC arrive (Safari sur iPhone et Mac le lit directement).
+const WGE_HEIC_LIB = [
+  "https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js",
+  "https://unpkg.com/heic-to@1.6.7/dist/iife/heic-to.js"
+];
+let wgeHeicLibPromise = null;
+function wgeLoadHeicLib() {
+  if (window.HeicTo) return Promise.resolve(window.HeicTo);
+  if (wgeHeicLibPromise) return wgeHeicLibPromise;
+  const attempt = (i) => new Promise((resolve, reject) => {
+    if (i >= WGE_HEIC_LIB.length) { reject(new Error("heic-lib")); return; }
+    const sc = document.createElement("script");
+    sc.src = WGE_HEIC_LIB[i];
+    sc.async = true;
+    sc.onload = () => { if (window.HeicTo) resolve(window.HeicTo); else attempt(i + 1).then(resolve, reject); };
+    sc.onerror = () => { sc.remove(); attempt(i + 1).then(resolve, reject); };
+    document.head.appendChild(sc);
+  });
+  wgeHeicLibPromise = attempt(0).catch(e => { wgeHeicLibPromise = null; throw e; });
+  return wgeHeicLibPromise;
+}
+function wgeDecodeImage(blob) {
+  return new Promise((resolve, reject) => {
     let url;
-    try { url = URL.createObjectURL(file); } catch (e) { original().then(resolve); return; }
+    try { url = URL.createObjectURL(blob); } catch (e) { reject(e); return; }
     const img = new Image();
-    img.onload = () => {
-      try {
-        const w = img.naturalWidth, h = img.naturalHeight;
-        const scale = Math.min(1, 2560 / Math.max(w, h));
-        if (scale === 1 && file.size < 1500000) { URL.revokeObjectURL(url); original().then(resolve); return; }
-        const c = document.createElement("canvas");
-        c.width = Math.round(w * scale);
-        c.height = Math.round(h * scale);
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL("image/jpeg", 0.85));
-      } catch (e) { URL.revokeObjectURL(url); original().then(resolve); }
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); original().then(resolve); };
+    img.onload = () => resolve({ img: img, url: url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
     img.src = url;
+  });
+}
+// Lit une photo de n'importe quel format et renvoie { url } (adresse de données) ou { url: null, reason }.
+// Les photos du téléphone (souvent 4 à 12 Mo) sont réduites avant stockage : bord long 2560 px max,
+// JPEG qualité 85 %. Les petits JPEG, PNG et WebP restent tels quels. Tout autre format (HEIC, AVIF, BMP,
+// TIFF...) est converti en JPEG pour rester lisible partout, y compris dans le PDF.
+function wgeCompressImage(file, onStatus) {
+  if (!file) return Promise.resolve({ url: null, reason: "unreadable" });
+  const type = file.type || "";
+  const original = () => fileToDataUrl(file).then(url => ({ url: url }), () => ({ url: null, reason: "unreadable" }));
+  if (/^image\/(gif|svg\+xml)$/.test(type)) return original();
+  const webSafe = /^image\/(jpeg|png|webp)$/.test(type);
+  const render = (decoded, converted) => {
+    const img = decoded.img;
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const scale = Math.min(1, 2560 / Math.max(w, h));
+      if (!converted && webSafe && scale === 1 && file.size < 1500000) { URL.revokeObjectURL(decoded.url); return original(); }
+      const c = document.createElement("canvas");
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(decoded.url);
+      return { url: c.toDataURL("image/jpeg", 0.85) };
+    } catch (e) {
+      URL.revokeObjectURL(decoded.url);
+      return webSafe && !converted ? original() : { url: null, reason: "unreadable" };
+    }
+  };
+  return wgeDecodeImage(file).then(d => render(d, false), async () => {
+    // Lecture directe impossible : seul le HEIC (ou un fichier sans type ni extension) mérite le convertisseur.
+    const maybeHeic = wgeIsHeicLike(file) || (!type && !/\.[a-z0-9]{1,6}$/i.test(file.name || ""));
+    if (!maybeHeic) return { url: null, reason: "unreadable" };
+    if (onStatus) onStatus("heic");
+    let lib;
+    try { lib = await wgeLoadHeicLib(); } catch (e) { return { url: null, reason: "heic-offline" }; }
+    try {
+      const jpeg = await lib({ blob: file, type: "image/jpeg", quality: 0.92 });
+      return render(await wgeDecodeImage(jpeg), true);
+    } catch (e) { return { url: null, reason: "unreadable" }; }
   });
 }
 
 function PhotoPicker({ label, hint, photos, onChange }) {
   const [annotating, setAnnotating] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [busyMsg, setBusyMsg] = useState("");
   const [drag, setDrag] = useState(false);
   const galleryRef = useRef(null);
   const cameraRef = useRef(null);
@@ -1611,16 +1691,33 @@ function PhotoPicker({ label, hint, photos, onChange }) {
   latest.current = { photos, onChange };
 
   async function addFiles(fileList) {
-    const files = Array.from(fileList || []).filter(f => !f.type || f.type.indexOf("image/") === 0);
-    if (!files.length) return;
+    const all = Array.from(fileList || []);
+    if (!all.length) return;
+    const files = all.filter(wgeLooksLikeImage);
+    const notImages = all.filter(f => !wgeLooksLikeImage(f));
+    setBusyMsg("Préparation des photos…");
     setBusy(true);
-    const urls = await Promise.all(files.map(wgeCompressImage));
+    const results = await Promise.all(files.map(f => wgeCompressImage(f, () => setBusyMsg("Conversion des photos HEIC, quelques secondes…"))));
     setBusy(false);
-    const news = urls.filter(Boolean).map(url => ({ id: uid(), url, note: "", strokes: [] }));
-    if (!news.length) { wgeToast("Impossible de lire cette image."); return; }
-    const cur = latest.current;
-    cur.onChange([...(cur.photos || []), ...news]);
-    wgeToast(news.length > 1 ? news.length + " photos ajoutées" : "Photo ajoutée");
+    const news = [];
+    const failed = [];
+    let offline = false;
+    results.forEach((r, i) => {
+      if (r && r.url) news.push({ id: uid(), url: r.url, note: "", strokes: [] });
+      else { failed.push(files[i].name || "photo"); if (r && r.reason === "heic-offline") offline = true; }
+    });
+    const names = (list) => list.slice(0, 2).map(f => (typeof f === "string" ? f : f.name || "fichier")).join(", ") + (list.length > 2 ? " et " + (list.length - 2) + " autre" + (list.length > 3 ? "s" : "") : "");
+    const parts = [];
+    if (news.length) parts.push(news.length > 1 ? news.length + " photos ajoutées" : "Photo ajoutée");
+    if (notImages.length) parts.push((notImages.length > 1 ? "Fichiers ignorés (pas des images) : " : "Fichier ignoré (pas une image) : ") + names(notImages));
+    if (failed.length) parts.push(offline
+      ? "Photo HEIC non convertie, connexion internet requise : " + names(failed)
+      : "Lecture impossible : " + names(failed));
+    if (news.length) {
+      const cur = latest.current;
+      cur.onChange([...(cur.photos || []), ...news]);
+    }
+    if (parts.length) wgeToast(parts.join(". "), null, parts.length > 1 || !news.length ? 6000 : 3000);
   }
   function handleFiles(e) {
     addFiles(e.target.files);
@@ -1674,8 +1771,8 @@ function PhotoPicker({ label, hint, photos, onChange }) {
           <button type="button" className="pp-add no-print" onClick={() => galleryRef.current.click()} disabled={busy}><Icon name="plus" size={22} />Ajouter des photos</button>
         )}
       </div>
-      {busy ? <div className="field-hint">Préparation des photos…</div> : (!WGE_IS_TOUCH && <div className="field-hint no-print">Ou glissez-déposez des images ici.</div>)}
-      <input ref={galleryRef} type="file" accept="image/*" multiple onChange={handleFiles} style={{ display: "none" }} />
+      {busy ? <div className="field-hint" role="status">{busyMsg}</div> : (!WGE_IS_TOUCH && <div className="field-hint no-print">Ou glissez-déposez des images ici (tous formats, HEIC compris).</div>)}
+      <input ref={galleryRef} type="file" accept={WGE_IS_TOUCH ? WGE_IMG_ACCEPT : undefined} multiple onChange={handleFiles} style={{ display: "none" }} />
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={handleFiles} style={{ display: "none" }} />
       {annotating && <AnnotationModal photo={annotating} onClose={() => setAnnotating(null)} onSave={(url, strokes) => saveAnnotation(annotating.id, url, strokes)} />}
     </div>
