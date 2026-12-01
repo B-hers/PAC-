@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#f6f5f1"/>
+<meta name="color-scheme" content="light"/>
 <title>Outil de devis PAC - We Green Energy</title>
 <!-- [SOCLE BRIEFING PAC] Google Identity Services, nécessaire pour le bouton de connexion Google. -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -311,12 +313,35 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 </script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f4f0; color: #1a1a1a; font-size: 14px; }
-input, select, textarea { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid #d0d0c8; border-radius: 6px; background: #fff; color: #1a1a1a; outline: none; transition: border-color 0.15s; width: 100%; }
-input:focus, select:focus, textarea:focus { border-color: #1B6B3A; }
-input[type="checkbox"], input[type="radio"] { width: auto; }
-button { font-family: inherit; cursor: pointer; }
-label { font-size: 12px; color: #555; font-weight: 600; display: block; margin-bottom: 4px; }
+/* Tokens Klaar (We Green). Mode clair uniquement : le devis et le briefing sont des documents papier. */
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --side: #fbfaf7; --ink: #1b1b19; --muted: #7a786f; --line: #e6e3da; --hover: #f0eee8;
+  --accent: #1f7a4d; --accent-soft: #e3f1e9; --late: #b4532a; --late-soft: #f8e9e1; --danger: #b42a2a;
+  --warn: #9a6a00; --warn-soft: #fbf1d6;
+  --side-w: 236px; --top-h: 56px; --nav-h: 62px;
+  color-scheme: light;
+}
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 14.5px; line-height: 1.45; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+input, select, textarea { font-family: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
+input[type="checkbox"], input[type="radio"], input[type="range"] { width: auto; accent-color: var(--accent); }
+input[type="number"] { max-width: 160px; font-variant-numeric: tabular-nums; }
+input[type="date"] { width: auto; max-width: 100%; border-radius: 999px; padding: 7px 12px; }
+input[type="tel"], input[type="email"] { max-width: 360px; }
+select { width: auto; max-width: 100%; border-radius: 999px; padding: 7px 34px 7px 14px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a786f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 12px; }
+textarea { resize: vertical; min-height: 72px; line-height: 1.45; field-sizing: content; }
+button { font-family: inherit; cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 6px; }
+.w-sm { max-width: 200px; } .w-md { max-width: 360px; } .w-lg { max-width: 520px; }
+.mobile-only { display: none; }
+@media screen and (max-width: 640px) { .mobile-only { display: inline-flex; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+
+/* Classes historiques (utilisées aussi par les documents imprimés : ne pas modifier) */
 .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
@@ -325,19 +350,246 @@ label { font-size: 12px; color: #555; font-weight: 600; display: block; margin-b
 .preview-table td, .preview-table th { padding: 6px 10px; border: 0.5px solid #ddd; text-align: left; vertical-align: top; }
 .preview-table th { background: #f0f7f2; font-weight: 500; width: 36%; color: #1B6B3A; }
 .preview-table.compact td, .preview-table.compact th { padding: 4px 8px; font-size: 12px; }
+
+/* ---------- Coquille : barre du haut, barre latérale (ordinateur), navigation basse (téléphone) ---------- */
+.app-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; height: calc(var(--top-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0 16px; background: rgba(246, 245, 241, 0.92); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+.top-titles { min-width: 0; flex: 1; }
+.top-kicker { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.top-title { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.save-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--muted); white-space: nowrap; min-height: 32px; flex: none; }
+.save-pill.ok { color: var(--accent); }
+.save-pill.err { color: var(--danger); border-color: var(--late-soft); background: var(--late-soft); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: wge-spin 0.8s linear infinite; }
+@keyframes wge-spin { to { transform: rotate(360deg); } }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; border: none; background: transparent; color: var(--muted); flex: none; }
+.icon-btn:hover { background: var(--hover); color: var(--ink); }
+.top-menu { position: relative; }
+.menu-scrim { position: fixed; inset: 0; z-index: 50; }
+.menu { position: absolute; right: 0; top: 44px; z-index: 51; min-width: 240px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgba(27, 27, 25, 0.16); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; text-align: left; padding: 10px 10px; border-radius: 10px; font-size: 14px; color: var(--ink); }
+.menu button:hover { background: var(--hover); }
+.menu button:disabled { opacity: 0.45; }
+.menu button svg { color: var(--muted); }
+.menu-info { font-size: 12.5px; color: var(--muted); padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.app-side { display: none; }
+.app-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(7, 1fr); background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-top: 1px solid var(--line); padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); }
+.nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; min-width: 0; border: none; background: none; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; }
+.nav-ico { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; border-radius: 999px; transition: background 0.15s; }
+.nav-tab.on { color: var(--accent); }
+.nav-tab.on .nav-ico { background: var(--accent-soft); }
+.nav-tab.dim { opacity: 0.45; }
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-open .app-nav { display: none; }
+.nav-dot { position: absolute; top: 2px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--late); border: 2px solid var(--card); }
+
+.app-content { max-width: 820px; margin: 0 auto; padding: 18px 16px calc(var(--nav-h) + 36px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .app-nav { display: none; }
+  .app-side { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; width: var(--side-w); background: var(--side); border-right: 1px solid var(--line); padding: 18px 12px 14px; overflow-y: auto; z-index: 40; }
+  .app-top, .app-main { margin-left: var(--side-w); }
+  .app-top { padding: 0 24px 0 32px; }
+  .top-menu { display: none; }
+  .app-content { padding: 28px 32px 56px; }
+}
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 10px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.brand-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.side-group { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 16px 10px 6px; }
+.side-item { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; padding: 8px 10px; margin-bottom: 1px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--ink); text-align: left; }
+.side-item svg { color: var(--muted); flex: none; }
+.side-item:hover { background: var(--hover); }
+.side-item.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.side-item.on svg { color: var(--accent); }
+.side-item.dim { opacity: 0.5; }
+.side-meta { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+.count-warn { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--late); background: var(--late-soft); border-radius: 999px; padding: 1px 8px; }
+.side-foot { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 8px 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.side-account { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.side-account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.link-btn { border: none; background: none; padding: 0; color: var(--muted); text-decoration: underline; font-size: 12.5px; text-align: left; }
+.link-btn:hover { color: var(--ink); }
+
+/* ---------- En-têtes, cartes, champs ---------- */
+.page-head-text { margin-bottom: 18px; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--ink); }
+.page-sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 62ch; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.page-head .page-head-text { margin-bottom: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; min-height: 24px; }
+.card-title { font-size: 15px; font-weight: 650; }
+.badge { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.field { margin-bottom: 14px; min-width: 0; }
+.field-control { min-width: 0; }
+.field-hint { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+.calc-val { display: inline-flex; padding: 6px 12px; border-radius: 999px; background: var(--hover); font-weight: 650; font-variant-numeric: tabular-nums; }
+.sub-sep { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-top: 1px solid var(--line); padding-top: 14px; margin: 4px 0 12px; }
+@media (min-width: 700px) {
+  .props > .field { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .props > .field > label { margin: 8px 0 0; }
+  .props > .field.nolabel > .field-control { grid-column: 2; }
+}
+
+/* ---------- Choix (puces), segments, interrupteurs, boutons ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips.stack { flex-direction: column; align-items: flex-start; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 20px; padding: 6px 12px; font-size: 13.5px; font-weight: 500; line-height: 1.3; min-height: 34px; text-align: left; }
+.chip:hover { background: var(--hover); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip svg { flex: none; }
+.seg { display: inline-flex; padding: 3px; background: var(--hover); border-radius: 999px; gap: 2px; max-width: 100%; }
+.seg button { border: none; background: transparent; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(27, 27, 25, 0.14); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; margin: 0; font-size: 14.5px; color: var(--ink); font-weight: 500; }
+.switch-row:first-child { border-top: none; padding-top: 2px; }
+.switch-row:last-child { padding-bottom: 2px; }
+.switch { position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--line); transition: background 0.15s; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 0.15s; }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(18px); }
+.switch-row input:focus-visible + .switch { box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; padding: 8px 15px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 38px; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
+.btn:hover { background: var(--hover); }
+.btn:disabled { opacity: 0.5; }
+.btn-sm { min-height: 32px; padding: 5px 12px; font-size: 13px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.btn-soft { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.btn-soft:hover { background: var(--accent-soft); filter: brightness(0.97); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--ink); }
+.btn-danger { background: transparent; border-color: transparent; color: var(--danger); padding-left: 8px; padding-right: 8px; }
+.btn-danger:hover { background: var(--late-soft); }
+.btn-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 1.5px dashed var(--line); background: transparent; color: var(--accent); border-radius: 14px; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.btn-add:hover { border-color: var(--accent); background: var(--accent-soft); }
+.step-btn { width: 38px; height: 38px; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 17px; color: var(--ink); }
+.step-btn:hover { background: var(--hover); }
+
+/* ---------- Alertes, listes repliables, états vides ---------- */
+.alert { border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; font-weight: 500; margin-bottom: 12px; }
+.alert.info { background: var(--accent-soft); color: var(--accent); }
+.alert.warn { background: var(--late-soft); color: var(--late); }
+.alert.error { background: var(--late-soft); color: var(--danger); }
+.alert ul { margin: 4px 0 0 18px; }
+.list-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; min-height: 32px; }
+.list-head h3 { font-size: 15px; font-weight: 700; }
+.list-count { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--hover); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.list-actions { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; scroll-margin-top: 72px; }
+.item-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: none; background: none; text-align: left; border-radius: 14px; min-height: 60px; }
+.item-head:hover { background: var(--side); }
+.item.open .item-head { border-radius: 14px 14px 0 0; }
+.item-num { width: 28px; height: 28px; border-radius: 999px; background: var(--hover); color: var(--muted); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; font-variant-numeric: tabular-nums; }
+.item.open .item-num { background: var(--accent-soft); color: var(--accent); }
+.item-main { min-width: 0; flex: 1; display: block; }
+.item-title { display: block; font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-sum { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+.item-sum .warn { white-space: nowrap; }
+.item-sum .warn { color: var(--late); font-weight: 600; }
+.item-chev { color: var(--muted); transition: transform 0.2s; flex: none; display: flex; }
+.item.open .item-chev { transform: rotate(180deg); }
+.item-body { padding: 16px; border-top: 1px solid var(--line); }
+.item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.empty { text-align: center; padding: 22px 16px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 13.5px; margin-bottom: 8px; }
+.empty-title { font-weight: 700; color: var(--ink); margin-bottom: 2px; font-size: 14.5px; }
+
+/* ---------- Photos ---------- */
+.pp { margin-bottom: 14px; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; border-radius: 12px; }
+.pp.drag .pp-grid { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.pp-thumb { position: relative; min-width: 0; }
+.pp-thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; background: var(--hover); cursor: pointer; }
+.pp-actions { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; }
+.pp-act { width: 30px; height: 30px; border-radius: 999px; border: none; background: rgba(27, 27, 25, 0.62); color: #fff; display: flex; align-items: center; justify-content: center; }
+.pp-act.del { background: rgba(180, 42, 42, 0.9); }
+.pp-note { margin-top: 4px; padding: 5px 8px; font-size: 12.5px; border-radius: 8px; }
+.pp-add { aspect-ratio: 1; border-radius: 10px; border: 1.5px dashed var(--line); background: var(--side); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 6px; text-align: center; line-height: 1.25; }
+.pp-add svg { color: var(--accent); }
+.pp-add:hover { border-color: var(--accent); }
+
+/* ---------- Feuilles (annotation) ---------- */
+.sheet-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(27, 27, 25, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sheet { background: var(--card); border-radius: 16px; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(27, 27, 25, 0.3); }
+.sheet.wide { max-width: 820px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.sheet-title { font-size: 16px; font-weight: 650; }
+.sheet-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); flex: none; }
+.swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+.sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; justify-content: center; align-items: center; background: var(--side); }
+.sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.sheet-foot .btn-primary { min-width: 140px; }
+
+/* ---------- Toast, enchaînement des étapes, résumé du prix ---------- */
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); z-index: 2000; background: var(--ink); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; box-shadow: 0 10px 28px rgba(27, 27, 25, 0.28); max-width: calc(100vw - 32px); min-height: 44px; animation: wge-toast 0.18s ease-out; }
+.toast button { border: none; background: none; color: var(--accent-soft); font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+.toast button:hover { background: rgba(255, 255, 255, 0.08); }
+@keyframes wge-toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pager .btn { min-width: 0; max-width: 49%; }
+.pager .btn span { overflow: hidden; text-overflow: ellipsis; }
+.pager .next { margin-left: auto; }
+.sum-strip { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top) + 8px); z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 16px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(27, 27, 25, 0.16); }
+.sum-strip .sum-label { font-size: 12px; opacity: 0.75; }
+.sum-strip .sum-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sum-strip .sum-side { text-align: right; font-size: 12px; opacity: 0.8; line-height: 1.4; }
+.final-box { margin-top: 14px; padding: 14px 16px; background: var(--accent-soft); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--accent); font-weight: 700; }
+.final-box .v { font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; max-width: 520px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.totals .r { text-align: right; font-weight: 700; }
+
+/* ---------- Documents (briefing et devis) à l'écran ---------- */
+@media screen {
+  .print-doc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+}
+
+/* ---------- Téléphone ---------- */
+@media screen and (max-width: 640px) {
+  body { font-size: 15px; }
+  input, select, textarea { font-size: 16px !important; padding: 10px 12px; }
+  select { padding: 9px 34px 9px 14px; }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 36px; }
+  .chip { min-height: 40px; padding: 8px 14px; font-size: 14.5px; }
+  .card { padding: 14px; }
+  .item-body { padding: 14px; }
+  .page-title { font-size: 21px; }
+  .page-head > div:last-child { width: 100%; }
+  .page-head .btn-primary { width: 100%; }
+  .sheet-overlay { padding: 0; align-items: flex-end; }
+  .sheet { border-radius: 16px 16px 0 0; max-height: 100vh; max-height: 100dvh; }
+  .sheet.wide { height: 100vh; height: 100dvh; border-radius: 0; }
+  .sheet-foot .btn-primary { flex: 1; }
+  .print-doc { padding: 14px 12px; border-radius: 12px; }
+  .print-doc .preview-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .print-doc .preview-table td, .print-doc .preview-table th { padding: 6px 8px; }
+  .resp thead { display: none; }
+  .resp, .resp tbody { display: block; width: 100%; }
+  .resp tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .resp td { border: none !important; padding: 0 !important; width: auto !important; }
+  .resp td[data-l]::before { content: attr(data-l) " "; color: var(--muted); font-weight: 400; }
+  .resp .c-main { grid-column: 1 / -1; font-weight: 600; order: -1; }
+  .resp .c-sub { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .resp .c-in { grid-column: 2; grid-row: 3 / span 2; align-self: center; display: flex; align-items: center; gap: 4px; }
+  .resp .c-in input { width: 120px !important; }
+  .resp .c-meta { font-size: 13px; }
+  .resp .c-empty { display: none; }
+  .sum-strip .sum-side { display: none; }
+}
+
 @media print {
   @page { size: A4 portrait; margin: 12mm 14mm; }
-  body { background: white; margin: 0; }
-  .no-print { display: none !important; }
+  body { background: white; margin: 0; font-size: 14px; line-height: normal; color: #1a1a1a; }
+  .no-print, .app-top, .app-side, .app-nav, .pager, .toast, .sum-strip { display: none !important; }
+  .app-top, .app-main { margin-left: 0 !important; }
+  .app-content { max-width: 900px !important; margin: 0 auto !important; padding: 20px 16px 60px !important; }
   .print-doc { display: block !important; }
   img { max-width: 100%; }
   .avoid-break { page-break-inside: avoid; break-inside: avoid; }
   .page-break { page-break-before: always; break-before: page; }
-}
-@media (max-width: 640px) {
-  body { font-size: 15px; }
-  input, select, textarea { font-size: 16px !important; padding: 10px 12px; }
-  button { min-height: 42px; }
 }
 </style>
 </head>
@@ -501,6 +753,9 @@ function wgeClearAuth() {
   try { localStorage.removeItem(WGE_AUTH_STORAGE_KEY); } catch (e) {}
 }
 
+// [SOCLE] Partage l'utilisateur connecté avec l'interface (barre latérale, menu du téléphone).
+const WgeAuthContext = React.createContext(null);
+
 function AuthGate(props) {
   const [auth, setAuth] = useState(function () { return wgeGetAuth(); });
   const [error, setError] = useState("");
@@ -550,24 +805,19 @@ function AuthGate(props) {
   }
 
   if (auth) {
-    return (
-      <div>
-        <div style={{ position: "fixed", top: 8, right: 10, fontSize: 11, color: "#8a9a93", zIndex: 1000, textAlign: "right", background: "rgba(255,255,255,0.85)", padding: "2px 8px", borderRadius: 6 }}>
-          {auth.email}{" · "}
-          <a href="#" onClick={function (e) { e.preventDefault(); wgeClearAuth(); setAuth(null); }} style={{ color: "#8a9a93" }}>Se déconnecter</a>
-        </div>
-        {props.children}
-      </div>
-    );
+    // Adresse connectée et déconnexion : dans la barre latérale (ordinateur) ou le menu Plus d'actions (téléphone).
+    const ctx = { email: auth.email, name: auth.name, signOut: function () { wgeClearAuth(); setAuth(null); } };
+    return <WgeAuthContext.Provider value={ctx}>{props.children}</WgeAuthContext.Provider>;
   }
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit", background: "#f4f7f5" }}>
-      <div style={{ background: "#fff", borderRadius: 12, padding: "32px 28px", boxShadow: "0 2px 16px rgba(0,0,0,0.08)", textAlign: "center", maxWidth: 360 }}>
-        <div style={{ fontSize: 22, marginBottom: 6 }}>🌿 We Green Energy</div>
-        <div style={{ fontSize: 14, color: "#5a6b63", marginBottom: 18 }}>Connexion requise pour accéder à l'outil de devis PAC.</div>
-        <div ref={btnRef} style={{ display: "flex", justifyContent: "center" }} />
-        {error && <div style={{ color: "#c0392b", fontSize: 12.5, marginTop: 14 }}>{error}</div>}
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "var(--bg)" }}>
+      <div className="card" style={{ textAlign: "center", maxWidth: 380, width: "100%", padding: "32px 24px" }}>
+        <div className="brand-mark" style={{ margin: "0 auto 14px", width: 44, height: 44, borderRadius: 13 }}><Icon name="leaf" size={22} /></div>
+        <div style={{ fontSize: 18, fontWeight: 700 }}>Outil de devis PAC</div>
+        <div style={{ fontSize: 14, color: "var(--muted)", margin: "6px 0 20px" }}>Connexion requise. Utilisez votre compte We Green ({WGE_AUTH_DOMAINS.map(function (d) { return "@" + d; }).join(", ")}).</div>
+        <div ref={btnRef} style={{ display: "flex", justifyContent: "center", minHeight: 44 }} />
+        {error && <div className="alert error" style={{ marginTop: 14, marginBottom: 0 }}>{error}</div>}
       </div>
     </div>
   );
@@ -990,26 +1240,103 @@ function fileToDataUrl(file) {
 }
 
 /* ============================== UI DE BASE ============================== */
+// Icônes au trait (dessins Feather / Lucide, licences MIT / ISC), dessinées en currentColor.
+const ICON_PATHS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  wind: '<path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  droplet: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+  calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16" y2="18"/><line x1="8" y1="18.5" x2="12" y2="18.5"/>',
+  clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  more: '<circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/><circle cx="5" cy="12" r="1.2"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  "chevron-down": '<polyline points="6 9 12 15 18 9"/>',
+  "chevron-left": '<polyline points="15 18 9 12 15 6"/>',
+  "chevron-right": '<polyline points="9 18 15 12 9 6"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  edit: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  undo: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+};
+function Icon({ name, size }) {
+  const s = size || 20;
+  return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: ICON_PATHS[name] || "" }} />;
+}
+
+// Notification discrète en bas d'écran, avec une action facultative (ex : Annuler).
+let wgeToastSink = null;
+function wgeToast(message, action) {
+  if (wgeToastSink) wgeToastSink({ message: message, action: action || null, id: Date.now() + Math.random() });
+}
+function ToastHost() {
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+  useEffect(() => {
+    wgeToastSink = (t) => {
+      setToast(t);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setToast(null), t.action ? 6000 : 3000);
+    };
+    return () => { wgeToastSink = null; clearTimeout(timer.current); };
+  }, []);
+  if (!toast) return null;
+  return (
+    <div className="toast no-print" role="status" key={toast.id}>
+      <span>{toast.message}</span>
+      {toast.action && <button type="button" onClick={() => { toast.action.run(); setToast(null); }}>{toast.action.label}</button>}
+    </div>
+  );
+}
+function wgeScrollTo(id) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 60);
+}
+// Mémorise quelles cartes (pièces, unités extérieures) sont ouvertes, le temps de la session,
+// pour les retrouver dans le même état en revenant sur l'onglet.
+const WGE_OPEN = {};
+function useOpenMap() {
+  const [, force] = useState(0);
+  const isOpen = (id, dflt) => (Object.prototype.hasOwnProperty.call(WGE_OPEN, id) ? WGE_OPEN[id] : dflt);
+  const setOpen = (id, v) => { WGE_OPEN[id] = v; force(x => x + 1); };
+  return [isOpen, setOpen];
+}
+
 function Field({ label, hint, children }) {
   return (
-    <div style={{ marginBottom: 10 }}>
+    <div className={"field" + (label ? "" : " nolabel")}>
       {label && <label>{label}</label>}
-      {children}
-      {hint && <div style={{ fontSize: 11, color: MUTED, marginTop: 3 }}>{hint}</div>}
+      <div className="field-control">
+        {children}
+        {hint && <div className="field-hint">{hint}</div>}
+      </div>
     </div>
   );
 }
 
 function Card({ title, badge, badgeColor, onRemove, children }) {
   return (
-    <div style={{ background: WHITE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontWeight: 700, fontSize: 15 }}>{title}</span>
-          {badge && <span style={{ fontSize: 11, fontWeight: 700, color: WHITE, background: badgeColor || GREEN, borderRadius: 20, padding: "2px 10px" }}>{badge}</span>}
+    <div className="card">
+      {(title || badge || onRemove) && (
+        <div className="card-head">
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <span className="card-title">{title}</span>
+            {badge && <span className="badge" style={badgeColor ? { background: badgeColor, color: "#fff" } : undefined}>{badge}</span>}
+          </div>
+          {onRemove && <button type="button" className="btn btn-danger btn-sm no-print" onClick={onRemove}>Supprimer</button>}
         </div>
-        {onRemove && <button className="no-print" onClick={onRemove} style={{ background: "none", border: "none", color: RED, fontSize: 13, fontWeight: 600 }}>✕ Retirer</button>}
-      </div>
+      )}
       {children}
     </div>
   );
@@ -1017,13 +1344,14 @@ function Card({ title, badge, badgeColor, onRemove, children }) {
 
 function SectionHeader({ children, sub }) {
   return (
-    <div style={{ marginBottom: 16 }}>
-      <h2 style={{ fontSize: 19, fontWeight: 700, color: GREEN }}>{children}</h2>
-      {sub && <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{sub}</div>}
+    <div className="page-head-text">
+      <h1 className="page-title">{children}</h1>
+      {sub && <div className="page-sub">{sub}</div>}
     </div>
   );
 }
 
+// Choix multiples sous forme de puces (mêmes valeurs enregistrées qu'avant : tableau de libellés).
 function CheckboxGroup({ options, values, onChange, columns }) {
   const toggle = (opt) => {
     const set = new Set(values || []);
@@ -1031,13 +1359,76 @@ function CheckboxGroup({ options, values, onChange, columns }) {
     onChange(Array.from(set));
   };
   return (
-    <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns || 2}, 1fr)`, gap: 6 }}>
-      {options.map(opt => (
-        <label key={opt} style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 400, fontSize: 13, color: TEXT, cursor: "pointer" }}>
-          <input type="checkbox" checked={(values || []).includes(opt)} onChange={() => toggle(opt)} />
-          {opt}
-        </label>
+    <div className="chips" role="group">
+      {options.map(opt => {
+        const on = (values || []).includes(opt);
+        return (
+          <button type="button" key={opt} role="checkbox" aria-checked={on} className={"chip" + (on ? " on" : "")} onClick={() => toggle(opt)}>
+            {on && <Icon name="check" size={14} />}{opt}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Choix unique sous forme de puces (remplace les listes de 2 à 4 options). Toucher le choix actif l'efface,
+// comme l'option vide "Sélectionner..." des anciennes listes. Les valeurs enregistrées sont inchangées.
+function Choice({ value, onChange, options, clearable, stack }) {
+  const opts = options.map(o => (typeof o === "string" ? { value: o, label: o } : o));
+  return (
+    <div className={"chips" + (stack ? " stack" : "")} role="radiogroup">
+      {opts.map(o => {
+        const on = value === o.value;
+        return (
+          <button type="button" key={o.value} role="radio" aria-checked={on} className={"chip" + (on ? " on" : "")}
+            onClick={() => onChange(on && clearable !== false ? "" : o.value)}>
+            {on && <Icon name="check" size={14} />}{o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Segmented({ value, onChange, options }) {
+  return (
+    <div className="seg" role="radiogroup">
+      {options.map(o => (
+        <button type="button" key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? "on" : ""} onClick={() => onChange(o.value)}>{o.label}</button>
       ))}
+    </div>
+  );
+}
+
+function SwitchRow({ label, checked, onChange }) {
+  return (
+    <label className="switch-row">
+      <span>{label}</span>
+      <input type="checkbox" className="sr-only" checked={!!checked} onChange={e => onChange(e.target.checked)} />
+      <span className={"switch" + (checked ? " on" : "")} aria-hidden="true" />
+    </label>
+  );
+}
+
+// Carte repliable (pièces, unités extérieures) : en-tête avec numéro, titre et résumé.
+function ListItem({ id, num, title, summary, open, onToggle, footer, children }) {
+  return (
+    <div className={"item" + (open ? " open" : "")} id={id}>
+      <button type="button" className="item-head" onClick={onToggle} aria-expanded={open}>
+        <span className="item-num">{num}</span>
+        <span className="item-main">
+          <span className="item-title">{title}</span>
+          {summary && <span className="item-sum">{summary}</span>}
+        </span>
+        <span className="item-chev"><Icon name="chevron-down" size={18} /></span>
+      </button>
+      {open && (
+        <div className="item-body">
+          {children}
+          {footer && <div className="item-foot">{footer}</div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -1050,19 +1441,33 @@ function AnnotationModal({ photo, onSave, onClose }) {
   const [thickness, setThickness] = useState(5);
   const [drawing, setDrawing] = useState(false);
   const [textMode, setTextMode] = useState(false);
+  const [viewH, setViewH] = useState(400);
   const imgRef = useRef(null);
   const dims = useRef({ w: 600, h: 400 });
 
   React.useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      const maxW = Math.min(760, window.innerWidth - 40);
-      const scale = Math.min(1, maxW / img.width);
-      dims.current = { w: img.width * scale, h: img.height * scale };
-      imgRef.current = img;
-      redraw();
+    // Photo déjà envoyée sur le stockage (adresse https) : chargement en mode CORS, sinon la toile est
+    // "protégée" par le navigateur et l'enregistrement de l'annotation échoue. Repli sans CORS si refus.
+    const remote = /^https?:/i.test(photo.url || "");
+    const load = (useCors) => {
+      const img = new Image();
+      if (useCors) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const maxW = Math.min(760, window.innerWidth - 40);
+        const scale = Math.min(1, maxW / img.width);
+        dims.current = { w: img.width * scale, h: img.height * scale };
+        imgRef.current = img;
+        redraw();
+      };
+      img.onerror = () => { if (useCors) load(false); };
+      img.src = useCors ? photo.url + (photo.url.indexOf("?") === -1 ? "?" : "&") + "annot=1" : photo.url;
     };
-    img.src = photo.url;
+    load(remote);
+    // Hauteur d'affichage disponible (la toile garde sa résolution, seul l'affichage est réduit).
+    const fit = () => setViewH(Math.max(200, window.innerHeight - (window.innerWidth <= 640 ? 210 : 250)));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, []);
 
   function redraw() {
@@ -1090,10 +1495,14 @@ function AnnotationModal({ photo, onSave, onClose }) {
   }
   React.useEffect(redraw, [strokes]);
 
+  // Coordonnées dans le repère de la toile (corrige le décalage quand la toile est affichée réduite).
   function getPos(e) {
-    const rect = canvasRef.current.getBoundingClientRect();
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
     const p = e.touches ? e.touches[0] : e;
-    return { x: p.clientX - rect.left, y: p.clientY - rect.top };
+    const sx = rect.width ? canvas.width / rect.width : 1;
+    const sy = rect.height ? canvas.height / rect.height : 1;
+    return { x: (p.clientX - rect.left) * sx, y: (p.clientY - rect.top) * sy };
   }
   function onDown(e) {
     e.preventDefault();
@@ -1121,26 +1530,37 @@ function AnnotationModal({ photo, onSave, onClose }) {
   function onUp() { setDrawing(false); }
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: WHITE, borderRadius: 12, padding: 16, maxWidth: 820, width: "100%", maxHeight: "92vh", overflow: "auto" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 10 }}>
-          {["#e74c3c", "#2980b9", "#f39c12", "#111111", "#27ae60"].map(c => (
-            <button key={c} onClick={() => setColor(c)} style={{ width: 26, height: 26, borderRadius: "50%", background: c, border: color === c ? "3px solid #999" : "1px solid #ccc" }} />
-          ))}
-          <input type="range" min="2" max="14" value={thickness} onChange={e => setThickness(+e.target.value)} style={{ width: 100 }} />
-          <button onClick={() => setTextMode(t => !t)} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid " + (textMode ? GREEN : BORDER), background: textMode ? GREEN_LIGHT : WHITE, fontWeight: 600, fontSize: 12 }}>🔤 Texte</button>
-          <button onClick={() => setStrokes(s => s.slice(0, -1))} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid " + BORDER, background: WHITE, fontSize: 12 }}>↩ Annuler</button>
-          <button onClick={() => setStrokes([])} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid " + BORDER, background: WHITE, fontSize: 12 }}>🗑 Tout effacer</button>
+    <div className="sheet-overlay no-print" role="dialog" aria-modal="true" aria-label="Annoter la photo">
+      <div className="sheet wide">
+        <div className="sheet-head">
+          <div className="sheet-title">Annoter la photo</div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer"><Icon name="x" /></button>
         </div>
-        <canvas
-          ref={canvasRef}
-          style={{ width: "100%", touchAction: "none", border: "1px solid " + BORDER, borderRadius: 6, cursor: textMode ? "text" : "crosshair" }}
-          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
-          onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp}
-        />
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 12 }}>
-          <button onClick={onClose} style={{ padding: "9px 16px", borderRadius: 8, border: "1px solid " + BORDER, background: WHITE, fontWeight: 600 }}>Annuler</button>
-          <button onClick={() => onSave(canvasRef.current.toDataURL("image/jpeg", 0.85), strokes)} style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: GREEN, color: WHITE, fontWeight: 700 }}>✓ Enregistrer</button>
+        <div className="sheet-tools">
+          {["#e74c3c", "#2980b9", "#f39c12", "#111111", "#27ae60"].map(c => (
+            <button type="button" key={c} className={"swatch" + (color === c ? " on" : "")} onClick={() => setColor(c)} style={{ background: c }} aria-label="Couleur" />
+          ))}
+          <input type="range" min="2" max="14" value={thickness} onChange={e => setThickness(+e.target.value)} style={{ width: 90, padding: 0, border: "none", boxShadow: "none" }} aria-label="Épaisseur du trait" />
+          <button type="button" className={"chip" + (textMode ? " on" : "")} onClick={() => setTextMode(t => !t)}><Icon name="type" size={15} />Texte</button>
+          <button type="button" className="chip" onClick={() => setStrokes(s => s.slice(0, -1))}><Icon name="undo" size={15} />Dernier trait</button>
+          <button type="button" className="chip" onClick={() => setStrokes([])}><Icon name="trash" size={15} />Tout effacer</button>
+        </div>
+        <div className="sheet-body">
+          <canvas
+            ref={canvasRef}
+            style={{ display: "block", maxWidth: "100%", maxHeight: viewH, width: "auto", height: "auto", touchAction: "none", borderRadius: 8, cursor: textMode ? "text" : "crosshair", background: "#fff" }}
+            onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
+            onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp}
+          />
+        </div>
+        <div className="sheet-foot">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
+          <button type="button" className="btn btn-primary" onClick={() => {
+            let url = null;
+            try { url = canvasRef.current.toDataURL("image/jpeg", 0.85); } catch (e) { url = null; }
+            if (url) onSave(url, strokes);
+            else wgeToast("Annotation impossible sur cette photo. Ajoutez-la à nouveau depuis la galerie.");
+          }}><Icon name="check" size={16} />Enregistrer</button>
         </div>
       </div>
     </div>
@@ -1148,44 +1568,115 @@ function AnnotationModal({ photo, onSave, onClose }) {
 }
 
 /* ============================== SÉLECTEUR DE PHOTOS ============================== */
+// Téléphone ou tablette (écran tactile) : on propose Galerie et Appareil photo séparément.
+const WGE_IS_TOUCH = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+// Les photos du téléphone (souvent 4 à 12 Mo) sont réduites avant stockage : bord long 2560 px max,
+// JPEG qualité 85 %. Les petites images restent telles quelles. En cas d'échec, l'original est gardé.
+function wgeCompressImage(file) {
+  const original = () => fileToDataUrl(file).catch(() => null);
+  return new Promise(resolve => {
+    if (!file || (file.type && (file.type.indexOf("image/") !== 0 || /gif|svg/.test(file.type)))) { original().then(resolve); return; }
+    let url;
+    try { url = URL.createObjectURL(file); } catch (e) { original().then(resolve); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const scale = Math.min(1, 2560 / Math.max(w, h));
+        if (scale === 1 && file.size < 1500000) { URL.revokeObjectURL(url); original().then(resolve); return; }
+        const c = document.createElement("canvas");
+        c.width = Math.round(w * scale);
+        c.height = Math.round(h * scale);
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      } catch (e) { URL.revokeObjectURL(url); original().then(resolve); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); original().then(resolve); };
+    img.src = url;
+  });
+}
+
 function PhotoPicker({ label, hint, photos, onChange }) {
   const [annotating, setAnnotating] = useState(null);
-  const inputRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const galleryRef = useRef(null);
+  const cameraRef = useRef(null);
+  // Toujours la dernière version des photos et du callback (utile après un traitement asynchrone ou pour Annuler).
+  const latest = useRef({ photos, onChange });
+  latest.current = { photos, onChange };
 
-  async function handleFiles(e) {
-    const files = Array.from(e.target.files || []);
-    const news = await Promise.all(files.map(async f => ({ id: uid(), url: await fileToDataUrl(f), note: "", strokes: [] })));
-    onChange([...(photos || []), ...news]);
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => !f.type || f.type.indexOf("image/") === 0);
+    if (!files.length) return;
+    setBusy(true);
+    const urls = await Promise.all(files.map(wgeCompressImage));
+    setBusy(false);
+    const news = urls.filter(Boolean).map(url => ({ id: uid(), url, note: "", strokes: [] }));
+    if (!news.length) { wgeToast("Impossible de lire cette image."); return; }
+    const cur = latest.current;
+    cur.onChange([...(cur.photos || []), ...news]);
+    wgeToast(news.length > 1 ? news.length + " photos ajoutées" : "Photo ajoutée");
+  }
+  function handleFiles(e) {
+    addFiles(e.target.files);
     e.target.value = "";
   }
-  function remove(id) { onChange(photos.filter(p => p.id !== id)); }
+  function remove(id) {
+    const list = photos || [];
+    const index = list.findIndex(p => p.id === id);
+    const removed = list[index];
+    onChange(list.filter(p => p.id !== id));
+    wgeToast("Photo supprimée", { label: "Annuler", run: () => {
+      const cur = latest.current;
+      const arr = (cur.photos || []).slice();
+      if (arr.some(p => p.id === id)) return;
+      arr.splice(Math.min(index, arr.length), 0, removed);
+      cur.onChange(arr);
+    } });
+  }
   function updateNote(id, note) { onChange(photos.map(p => p.id === id ? { ...p, note } : p)); }
   function saveAnnotation(id, dataUrl, strokes) {
     onChange(photos.map(p => p.id === id ? { ...p, url: dataUrl, strokes } : p));
     setAnnotating(null);
   }
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") !== -1;
 
   return (
-    <div style={{ marginBottom: 14 }}>
+    <div className={"pp" + (drag ? " drag" : "")}
+      onDragOver={e => { if (hasFiles(e)) { e.preventDefault(); if (!drag) setDrag(true); } }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false); }}
+      onDrop={e => { if (hasFiles(e)) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); } }}>
       <label>{label}</label>
-      {hint && <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>{hint}</div>}
-      <div className="photo-grid">
+      {hint && <div className="field-hint" style={{ marginTop: -2, marginBottom: 8 }}>{hint}</div>}
+      <div className="pp-grid">
         {(photos || []).map(p => (
-          <div key={p.id} style={{ position: "relative" }}>
-            <img src={p.url} style={{ width: "100%", height: 90, objectFit: "cover", borderRadius: 8, border: "1px solid " + BORDER, display: "block" }} />
-            <div className="no-print" style={{ position: "absolute", top: 3, right: 3, display: "flex", gap: 3 }}>
-              <button onClick={() => setAnnotating(p)} title="Annoter" style={{ width: 22, height: 22, borderRadius: 5, border: "none", background: "rgba(0,0,0,0.55)", color: WHITE, fontSize: 11 }}>✎</button>
-              <button onClick={() => remove(p.id)} title="Supprimer" style={{ width: 22, height: 22, borderRadius: 5, border: "none", background: "rgba(192,57,43,0.85)", color: WHITE, fontSize: 11 }}>✕</button>
+          <div key={p.id} className="pp-thumb">
+            <img src={p.url} alt={p.note || "Photo"} loading="lazy" onClick={() => setAnnotating(p)} />
+            <div className="pp-actions no-print">
+              <button type="button" className="pp-act" onClick={() => setAnnotating(p)} title="Annoter" aria-label="Annoter la photo"><Icon name="edit" size={15} /></button>
+              <button type="button" className="pp-act del" onClick={() => remove(p.id)} title="Supprimer" aria-label="Supprimer la photo"><Icon name="x" size={15} /></button>
             </div>
-            <input className="no-print" placeholder="Note (ex: distance, remarque)" value={p.note} onChange={e => updateNote(p.id, e.target.value)}
-              style={{ fontSize: 11, padding: "4px 6px", marginTop: 3 }} />
+            <input className="no-print pp-note" placeholder="Note" value={p.note} onChange={e => updateNote(p.id, e.target.value)} aria-label="Note sur la photo" />
             {p.note && <div style={{ display: "none" }}>{p.note}</div>}
           </div>
         ))}
-        <button className="no-print" onClick={() => inputRef.current.click()}
-          style={{ height: 90, borderRadius: 8, border: "2px dashed " + BORDER, background: BG, color: MUTED, fontSize: 24 }}>+</button>
+        {WGE_IS_TOUCH ? (
+          <>
+            <button type="button" className="pp-add no-print" onClick={() => galleryRef.current.click()} disabled={busy}><Icon name="image" size={22} />Galerie</button>
+            <button type="button" className="pp-add no-print" onClick={() => cameraRef.current.click()} disabled={busy}><Icon name="camera" size={22} />Appareil photo</button>
+          </>
+        ) : (
+          <button type="button" className="pp-add no-print" onClick={() => galleryRef.current.click()} disabled={busy}><Icon name="plus" size={22} />Ajouter des photos</button>
+        )}
       </div>
-      <input ref={inputRef} type="file" accept="image/*" capture="environment" multiple onChange={handleFiles} style={{ display: "none" }} />
+      {busy ? <div className="field-hint">Préparation des photos…</div> : (!WGE_IS_TOUCH && <div className="field-hint no-print">Ou glissez-déposez des images ici.</div>)}
+      <input ref={galleryRef} type="file" accept="image/*" multiple onChange={handleFiles} style={{ display: "none" }} />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={handleFiles} style={{ display: "none" }} />
       {annotating && <AnnotationModal photo={annotating} onClose={() => setAnnotating(null)} onSave={(url, strokes) => saveAnnotation(annotating.id, url, strokes)} />}
     </div>
   );
@@ -1193,13 +1684,12 @@ function PhotoPicker({ label, hint, photos, onChange }) {
 
 /* ============================== ALERTE ============================== */
 function Alert({ type, children }) {
-  const bg = type === "error" ? RED_BG : type === "warn" ? ORANGE_BG : GREEN_LIGHT;
-  const col = type === "error" ? RED : type === "warn" ? ORANGE : GREEN;
-  return <div style={{ background: bg, color: col, border: `1px solid ${col}33`, borderRadius: 8, padding: "8px 12px", fontSize: 12.5, fontWeight: 600, marginBottom: 10 }}>{children}</div>;
+  const cls = type === "error" ? "error" : type === "warn" ? "warn" : "info";
+  return <div className={"alert " + cls}>{children}</div>;
 }
 
 /* ============================== UNITÉ INTÉRIEURE (avec sa pièce) ============================== */
-function RoomCard({ room, idx, onChange, onRemove }) {
+function RoomCard({ room, idx, onChange, onRemove, open, onToggle }) {
   const set = (patch) => onChange({ ...room, ...patch });
   const { surface, majoration, watts, suggestion } = computeRoomPower(room);
   const volume = surface * (parseFloat(room.hauteur) || 0);
@@ -1207,102 +1697,97 @@ function RoomCard({ room, idx, onChange, onRemove }) {
   const sysType = room.systemType || "lg"; // rétrocompatibilité : absent = "lg" (comportement historique)
   const innova = INNOVA_UNITS[0]; // un seul modèle Innova au catalogue pour l'instant
 
+  // Résumé affiché quand la carte est repliée (mêmes critères que les informations manquantes du briefing).
+  const incomplete = !room.surface || !room.hauteur || !room.isolation || (sysType === "lg" && !room.niveauUE);
+  const modelLabel = sysType === "innova" ? "Innova 12 HP"
+    : room.overrideCode ? shortModelCode(room.overrideCode)
+    : suggestion ? shortModelCode(suggestion.code)
+    : (watts > 0 ? "hors\u00a0gamme" : "");
+  const parts = [surface ? String(surface).replace(".", ",") + " m²" : null, sysType === "lg" && watts > 0 ? watts + " W" : null, modelLabel || null].filter(Boolean);
+  const summary = <>{parts.length ? parts.join(" · ") : "Dimensions à renseigner"}{incomplete && <span className="warn"> · à compléter</span>}</>;
+
   return (
-    <Card title={`Unité intérieure ${idx + 1} : ${room.nom || "pièce à préciser"}`} onRemove={onRemove}>
-      <Field label="Système">
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" onClick={() => set({ systemType: "lg" })}
-            style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: "1px solid " + (sysType === "lg" ? GREEN : BORDER), background: sysType === "lg" ? GREEN_LIGHT : WHITE, color: sysType === "lg" ? GREEN : TEXT, fontWeight: 600, fontSize: 12.5 }}>
-            Split LG (unité extérieure)
-          </button>
-          <button type="button" onClick={() => set({ systemType: "innova" })}
-            style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: "1px solid " + (sysType === "innova" ? GREEN : BORDER), background: sysType === "innova" ? GREEN_LIGHT : WHITE, color: sysType === "innova" ? GREEN : TEXT, fontWeight: 600, fontSize: 12.5 }}>
-            Monobloc Innova (sans unité extérieure)
-          </button>
-        </div>
-      </Field>
-      <div className="g3">
-        <Field label="Nom de la pièce">
-          <input list="room-suggestions" value={room.nom} onChange={e => set({ nom: e.target.value })} placeholder="Ex: Salon" />
+    <ListItem id={"room-" + room.id} num={idx + 1} title={room.nom || "Pièce sans nom"} summary={summary} open={open} onToggle={onToggle}
+      footer={<>
+        <button type="button" className="btn btn-danger" onClick={onRemove}><Icon name="trash" size={16} />Supprimer la pièce</button>
+        <button type="button" className="btn" onClick={onToggle}>Replier</button>
+      </>}>
+      <div className="props">
+        <Field label="Système" hint={sysType === "innova" ? "Monobloc mural, sans unité extérieure." : "Unité intérieure reliée à une unité extérieure LG."}>
+          <Segmented value={sysType} onChange={v => set({ systemType: v })} options={[{ value: "lg", label: "Split LG" }, { value: "innova", label: "Monobloc Innova" }]} />
         </Field>
-        <Field label="Surface de la pièce (m²)"><input type="number" step="0.5" value={room.surface} onChange={e => set({ surface: e.target.value })} /></Field>
-        <Field label="Hauteur sous plafond (m)"><input type="number" step="0.1" value={room.hauteur} onChange={e => set({ hauteur: e.target.value })} /></Field>
-      </div>
-      <Field label="Volume (calc.)"><div style={{ padding: "7px 10px", background: BG, borderRadius: 6, fontWeight: 700, display: "inline-block", minWidth: 100 }}>{volume ? volume.toFixed(1) + " m³" : "-"}</div></Field>
+        <Field label="Nom de la pièce">
+          <input list="room-suggestions" value={room.nom} onChange={e => set({ nom: e.target.value })} placeholder="Ex: Salon" className="w-md" />
+        </Field>
+        <Field label="Surface de la pièce (m²)"><input type="number" inputMode="decimal" step="0.5" value={room.surface} onChange={e => set({ surface: e.target.value })} /></Field>
+        <Field label="Hauteur sous plafond (m)"><input type="number" inputMode="decimal" step="0.1" value={room.hauteur} onChange={e => set({ hauteur: e.target.value })} /></Field>
+        <Field label="Volume (calc.)"><span className="calc-val">{volume ? volume.toFixed(1) + " m³" : "-"}</span></Field>
 
-      <Field label="Niveau d'isolation">
-        <select value={room.isolation} onChange={e => set({ isolation: e.target.value })}>
-          <option value="">Sélectionner...</option>
-          {ISOLATION_OPTIONS.map(o => <option key={o.key} value={o.key}>{o.label} ({o.coeff} W/m²)</option>)}
-        </select>
-      </Field>
+        <Field label="Niveau d'isolation">
+          <Choice value={room.isolation} onChange={v => set({ isolation: v })} options={ISOLATION_OPTIONS.map(o => ({ value: o.key, label: `${o.label} (${o.coeff} W/m²)` }))} />
+        </Field>
 
-      <Field label="Particularités influençant le dimensionnement">
-        <CheckboxGroup options={PARTICULARITES} values={room.particularites} onChange={v => set({ particularites: v })} columns={2} />
-      </Field>
+        <Field label="Particularités influençant le dimensionnement">
+          <CheckboxGroup options={PARTICULARITES} values={room.particularites} onChange={v => set({ particularites: v })} columns={2} />
+        </Field>
 
-      {sysType === "lg" && (
-        <>
-          <Field label="Gamme envisagée">
-            <select value={room.gamme} onChange={e => set({ gamme: e.target.value, overrideCode: "" })}>
-              {GAMMES.map(g => <option key={g} value={g}>{g}</option>)}
-            </select>
-          </Field>
+        {sysType === "lg" && (
+          <>
+            <Field label="Gamme envisagée">
+              <select value={room.gamme} onChange={e => set({ gamme: e.target.value, overrideCode: "" })}>
+                {GAMMES.map(g => <option key={g} value={g}>{g}</option>)}
+              </select>
+            </Field>
 
-          {watts > 0 && (
-            <Alert type="info">
-              Puissance indicative : <strong>{watts} W</strong>{majoration && " (majorée +15% pour particularités)"}, unité suggérée ({room.gamme || GAMMES[0]}) : <strong>{suggestion ? shortModelCode(suggestion.code) : "hors gamme standard, étude nécessaire"}</strong>.
-              Estimation à valider par le chauffagiste avant devis définitif.
-            </Alert>
-          )}
-
-          <Field label="Modèle d'unité intérieure retenu" hint="Suggestion automatique par défaut (gamme choisie ci-dessus), modifiable si un autre modèle est souhaité.">
-            <select value={room.overrideCode || ""} onChange={e => set({ overrideCode: e.target.value })}>
-              <option value="">Suggestion automatique{suggestion ? ` (${shortModelCode(suggestion.code)})` : ""}</option>
-              {GAMMES.map(g => (
-                <optgroup key={g} label={g}>
-                  {INDOOR_UNITS.filter(u => u.gamme === g).map(u => (
-                    <option key={u.code} value={u.code}>{shortModelCode(u.code)} · {u.kwFroid} / {u.kwChaud} kW · {u.price.toFixed(0)} €</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-            {room.overrideCode && suggestion && room.overrideCode !== suggestion.code && (
-              <div style={{ fontSize: 11.5, color: ORANGE, marginTop: 4 }}>⚠ Différent de la suggestion automatique ({shortModelCode(suggestion.code)}) : à valider par le chauffagiste.</div>
+            {watts > 0 && (
+              <Alert type="info">
+                Puissance indicative : <strong>{watts} W</strong>{majoration && " (majorée +15% pour particularités)"}, unité suggérée ({room.gamme || GAMMES[0]}) : <strong>{suggestion ? shortModelCode(suggestion.code) : "hors gamme standard, étude nécessaire"}</strong>.
+                Estimation à valider par le chauffagiste avant devis définitif.
+              </Alert>
             )}
-          </Field>
-        </>
-      )}
 
-      {sysType === "innova" && (
-        <Alert type="info">
-          <strong>{innova.label}</strong> (réf. {innova.ref}) · chauffage {innova.kwChaudNom} kW nominal, jusqu'à {innova.kwChaudMoins7} kW à -7°C avec appoint électrique · adapté jusqu'à {innova.volumeClimMax} m³.
-          {volume > 0 && volume > innova.volumeClimMax && (
-            <div style={{ color: ORANGE, marginTop: 4 }}>⚠ Volume de la pièce ({volume.toFixed(1)} m³) supérieur à la capacité indicative de ce modèle ({innova.volumeClimMax} m³) : à valider par le chauffagiste.</div>
-          )}
-          <div style={{ marginTop: 4 }}>Monobloc mural, sans unité extérieure : pas de tuyauterie frigorifique ni d'unité à relier.</div>
-        </Alert>
-      )}
+            <Field label="Modèle d'unité intérieure retenu" hint="Suggestion automatique par défaut (gamme choisie ci-dessus), modifiable si un autre modèle est souhaité.">
+              <select value={room.overrideCode || ""} onChange={e => set({ overrideCode: e.target.value })}>
+                <option value="">Suggestion automatique{suggestion ? ` (${shortModelCode(suggestion.code)})` : ""}</option>
+                {GAMMES.map(g => (
+                  <optgroup key={g} label={g}>
+                    {INDOOR_UNITS.filter(u => u.gamme === g).map(u => (
+                      <option key={u.code} value={u.code}>{shortModelCode(u.code)} · {u.kwFroid} / {u.kwChaud} kW · {u.price.toFixed(0)} €</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              {room.overrideCode && suggestion && room.overrideCode !== suggestion.code && (
+                <div className="field-hint" style={{ color: "var(--late)", fontWeight: 600 }}>⚠ Différent de la suggestion automatique ({shortModelCode(suggestion.code)}) : à valider par le chauffagiste.</div>
+              )}
+            </Field>
+          </>
+        )}
 
-      <div style={{ borderTop: `1px dashed ${BORDER}`, paddingTop: 12 }}>
-        <div className="g2">
-          <Field label="Emplacement exact dans la pièce">
-            <input value={room.emplacement} onChange={e => set({ emplacement: e.target.value })} placeholder="Ex: mur nord, au-dessus de la porte" />
-          </Field>
-          {sysType === "lg" && (
-            <>
-              <Field label="Distance estimée vers l'unité extérieure (m)" hint="À la règle ou via l'app Mesure de l'iPhone.">
-                <input type="number" step="0.5" value={room.distanceUE} onChange={e => set({ distanceUE: e.target.value })} />
-              </Field>
-              <Field label="Niveau de l'unité intérieure par rapport à l'unité extérieure">
-                <select value={room.niveauUE} onChange={e => set({ niveauUE: e.target.value, solutionCondensats: e.target.value === NIVEAU_UE_OPTIONS[1] ? room.solutionCondensats : "" })}>
-                  <option value="">Sélectionner...</option>
-                  {NIVEAU_UE_OPTIONS.map(o => <option key={o}>{o}</option>)}
-                </select>
-              </Field>
-            </>
-          )}
-        </div>
+        {sysType === "innova" && (
+          <Alert type="info">
+            <strong>{innova.label}</strong> (réf. {innova.ref}) · chauffage {innova.kwChaudNom} kW nominal, jusqu'à {innova.kwChaudMoins7} kW à -7°C avec appoint électrique · adapté jusqu'à {innova.volumeClimMax} m³.
+            {volume > 0 && volume > innova.volumeClimMax && (
+              <div style={{ color: "var(--late)", marginTop: 4 }}>⚠ Volume de la pièce ({volume.toFixed(1)} m³) supérieur à la capacité indicative de ce modèle ({innova.volumeClimMax} m³) : à valider par le chauffagiste.</div>
+            )}
+            <div style={{ marginTop: 4 }}>Monobloc mural, sans unité extérieure : pas de tuyauterie frigorifique ni d'unité à relier.</div>
+          </Alert>
+        )}
+
+        <div className="sub-sep">Emplacement et accès</div>
+        <Field label="Emplacement exact dans la pièce">
+          <input value={room.emplacement} onChange={e => set({ emplacement: e.target.value })} placeholder="Ex: mur nord, au-dessus de la porte" />
+        </Field>
+        {sysType === "lg" && (
+          <>
+            <Field label="Distance estimée vers l'unité extérieure (m)" hint="À la règle ou via l'app Mesure de l'iPhone.">
+              <input type="number" inputMode="decimal" step="0.5" value={room.distanceUE} onChange={e => set({ distanceUE: e.target.value })} />
+            </Field>
+            <Field label="Niveau de l'unité intérieure par rapport à l'unité extérieure">
+              <Choice value={room.niveauUE} onChange={v => set({ niveauUE: v, solutionCondensats: v === NIVEAU_UE_OPTIONS[1] ? room.solutionCondensats : "" })} options={NIVEAU_UE_OPTIONS} />
+            </Field>
+          </>
+        )}
         {sysType === "lg" && room.distanceUE && parseFloat(room.distanceUE) > TUBAGE_INCLUS_M && (
           <Alert type="warn">Distance &gt; {TUBAGE_INCLUS_M} m : mètres courants supplémentaires facturés en sus du forfait (≈{DEFAULT_TUBAGE_PAR_M} €/m, à confirmer sur le devis).</Alert>
         )}
@@ -1310,10 +1795,7 @@ function RoomCard({ room, idx, onChange, onRemove }) {
           <div>
             <Alert type="warn">Unité intérieure en contrebas de l'unité extérieure : l'évacuation des condensats ne peut pas se faire par simple gravité. Prévoir une évacuation d'eau additionnelle ou une pompe de relevage.</Alert>
             <Field label="Solution retenue pour l'évacuation des condensats">
-              <select value={room.solutionCondensats} onChange={e => set({ solutionCondensats: e.target.value })}>
-                <option value="">Sélectionner...</option>
-                {SOLUTION_CONDENSATS_OPTIONS.map(o => <option key={o}>{o}</option>)}
-              </select>
+              <Choice value={room.solutionCondensats} onChange={v => set({ solutionCondensats: v })} options={SOLUTION_CONDENSATS_OPTIONS} />
             </Field>
           </div>
         )}
@@ -1325,12 +1807,12 @@ function RoomCard({ room, idx, onChange, onRemove }) {
         </Field>
         <PhotoPicker label="Photos de l'emplacement de l'unité intérieure (+ croquis / annotation)" photos={room.photos} onChange={p => set({ photos: p })} />
       </div>
-    </Card>
+    </ListItem>
   );
 }
 
 /* ============================== UNITÉ EXTÉRIEURE ============================== */
-function OutdoorUnitCard({ ue, idx, rooms, onChange, onRemove }) {
+function OutdoorUnitCard({ ue, idx, rooms, onChange, onRemove, open, onToggle }) {
   const set = (patch) => onChange({ ...ue, ...patch });
   const eligibleRooms = rooms.filter(r => r.nom && r.systemType !== "innova"); // les pièces en monobloc Innova n'ont pas d'unité extérieure
   const assigned = eligibleRooms.filter(r => (ue.roomIds || []).includes(r.id)).map(r => {
@@ -1347,128 +1829,179 @@ function OutdoorUnitCard({ ue, idx, rooms, onChange, onRemove }) {
   const effectiveOutdoorCode = ue.overrideCode || (result.ok && !result.mono ? result.best.code : null);
   const pipeWarning = result.ok ? checkPipeLengths(roomsWithUnit, result.mono, effectiveOutdoorCode) : null;
 
-  function toggleRoom(id) {
-    const set2 = new Set(ue.roomIds || []);
-    set2.has(id) ? set2.delete(id) : set2.add(id);
-    set({ roomIds: Array.from(set2) });
-  }
+  // Résumé affiché quand la carte est repliée.
+  const modelLabel = ue.overrideCode ? shortModelCode(ue.overrideCode)
+    : result.ok ? (result.mono ? (result.code ? shortModelCode(result.code) : "mono-split") : shortModelCode(result.best.code))
+    : "";
+  const problem = (!result.ok && assigned.length > 0) || compat.ok === false || !!pipeWarning;
+  const summary = <>
+    {assigned.length === 0 ? "Aucune pièce raccordée" : assigned.length + (assigned.length > 1 ? " pièces raccordées" : " pièce raccordée")}
+    {modelLabel && " · " + modelLabel}
+    {problem && <span className="warn"> · à vérifier</span>}
+  </>;
 
   return (
-    <Card title={`Unité extérieure ${idx + 1} : ${ue.emplacement || "emplacement à définir"}`} badge={`${assigned.length} raccordement(s)`} onRemove={onRemove}>
-      <Field label="Emplacement envisagé"><input value={ue.emplacement} onChange={e => set({ emplacement: e.target.value })} placeholder="Ex: façade arrière, sur plots au sol" /></Field>
+    <ListItem id={"ue-" + ue.id} num={idx + 1} title={ue.emplacement || "Emplacement à définir"} summary={summary} open={open} onToggle={onToggle}
+      footer={<>
+        <button type="button" className="btn btn-danger" onClick={onRemove}><Icon name="trash" size={16} />Supprimer l'unité</button>
+        <button type="button" className="btn" onClick={onToggle}>Replier</button>
+      </>}>
+      <div className="props">
+        <Field label="Emplacement envisagé"><input value={ue.emplacement} onChange={e => set({ emplacement: e.target.value })} placeholder="Ex: façade arrière, sur plots au sol" /></Field>
 
-      <Field label="Unités intérieures raccordées à cette unité extérieure">
-        {eligibleRooms.length === 0 && <div style={{ fontSize: 12, color: MUTED }}>Aucune pièce avec unité intérieure prévue pour le moment.</div>}
-        <CheckboxGroup options={eligibleRooms.map(r => r.nom)} values={eligibleRooms.filter(r => (ue.roomIds || []).includes(r.id)).map(r => r.nom)}
-          onChange={(names) => { const ids = eligibleRooms.filter(r => names.includes(r.nom)).map(r => r.id); set({ roomIds: ids }); }} columns={2} />
-      </Field>
+        <Field label="Unités intérieures raccordées à cette unité extérieure">
+          {eligibleRooms.length === 0 && <div className="field-hint" style={{ marginTop: 8 }}>Aucune pièce avec unité intérieure prévue pour le moment.</div>}
+          <CheckboxGroup options={eligibleRooms.map(r => r.nom)} values={eligibleRooms.filter(r => (ue.roomIds || []).includes(r.id)).map(r => r.nom)}
+            onChange={(names) => { const ids = eligibleRooms.filter(r => names.includes(r.nom)).map(r => r.id); set({ roomIds: ids }); }} columns={2} />
+        </Field>
 
-      {result.ok ? (
-        result.mono ? (
-          <Alert type="info">Configuration mono-split : unité extérieure <strong>{result.code ? shortModelCode(result.code) : "-"}</strong>{result.price ? ` (≈ ${result.price.toFixed(0)} € coût We Green)` : ""}.{result.msg ? " " + result.msg : ""}</Alert>
+        {result.ok ? (
+          result.mono ? (
+            <Alert type="info">Configuration mono-split : unité extérieure <strong>{result.code ? shortModelCode(result.code) : "-"}</strong>{result.price ? ` (≈ ${result.price.toFixed(0)} € coût We Green)` : ""}.{result.msg ? " " + result.msg : ""}</Alert>
+          ) : (
+            <Alert type="info">
+              Unité extérieure suggérée : <strong>{shortModelCode(result.best.code)}</strong> ({result.best.kwChaud ? result.best.kwChaud + " kW chaud" : ""}, ≈ {result.best.price.toFixed(0)} € coût We Green)
+              {result.alternatives.length > 0 && <>. Alternatives possibles : {result.alternatives.map(a => shortModelCode(a.code)).join(", ")}</>}
+            </Alert>
+          )
         ) : (
-          <Alert type="info">
-            Unité extérieure suggérée : <strong>{shortModelCode(result.best.code)}</strong> ({result.best.kwChaud ? result.best.kwChaud + " kW chaud" : ""}, ≈ {result.best.price.toFixed(0)} € coût We Green)
-            {result.alternatives.length > 0 && <>. Alternatives possibles : {result.alternatives.map(a => shortModelCode(a.code)).join(", ")}</>}
-          </Alert>
-        )
-      ) : (
-        <Alert type="error">{result.msg}</Alert>
-      )}
-      {pipeWarning && <Alert type="warn">⚠ {pipeWarning}</Alert>}
-
-      <Field label="Modèle d'unité extérieure retenu" hint="Suggestion automatique par défaut (configuration multi-split), modifiable si un autre modèle est souhaité.">
-        <select value={ue.overrideCode || ""} onChange={e => set({ overrideCode: e.target.value })}>
-          <option value="">Suggestion automatique{result.ok ? ` (${result.mono ? (result.code ? shortModelCode(result.code) : "-") : shortModelCode(result.best.code)})` : ""}</option>
-          {OUTDOOR_UNITS.map(o => <option key={o.code} value={o.code}>{shortModelCode(o.code)} · {o.kwChaud ? o.kwChaud + " kW chaud" : "-"} · {o.price.toFixed(0)} €</option>)}
-        </select>
-        {ue.overrideCode && compat.ok === true && (
-          <div style={{ fontSize: 11.5, color: GREEN, marginTop: 4, fontWeight: 700 }}>✓ Compatible avec les unités intérieures sélectionnées.</div>
+          <Alert type="error">{result.msg}</Alert>
         )}
-        {ue.overrideCode && compat.ok === false && (
-          <div style={{ fontSize: 11.5, color: RED, marginTop: 4, fontWeight: 700 }}>⚠ Non compatible : {compat.reason}</div>
-        )}
-      </Field>
+        {pipeWarning && <Alert type="warn">⚠ {pipeWarning}</Alert>}
 
-      <div className="g3">
-        <Field label="Mode de pose">
-          <select value={ue.pose} onChange={e => set({ pose: e.target.value })}>
-            <option value="">Sélectionner...</option>
-            {POSE_UE_OPTIONS.map(o => <option key={o}>{o}</option>)}
+        <Field label="Modèle d'unité extérieure retenu" hint="Suggestion automatique par défaut (configuration multi-split), modifiable si un autre modèle est souhaité.">
+          <select value={ue.overrideCode || ""} onChange={e => set({ overrideCode: e.target.value })}>
+            <option value="">Suggestion automatique{result.ok ? ` (${result.mono ? (result.code ? shortModelCode(result.code) : "-") : shortModelCode(result.best.code)})` : ""}</option>
+            {OUTDOOR_UNITS.map(o => <option key={o.code} value={o.code}>{shortModelCode(o.code)} · {o.kwChaud ? o.kwChaud + " kW chaud" : "-"} · {o.price.toFixed(0)} €</option>)}
           </select>
+          {ue.overrideCode && compat.ok === true && (
+            <div className="field-hint" style={{ color: "var(--accent)", fontWeight: 700 }}>✓ Compatible avec les unités intérieures sélectionnées.</div>
+          )}
+          {ue.overrideCode && compat.ok === false && (
+            <div className="field-hint" style={{ color: "var(--danger)", fontWeight: 700 }}>⚠ Non compatible : {compat.reason}</div>
+          )}
+        </Field>
+
+        <div className="sub-sep">Pose et accès</div>
+        <Field label="Mode de pose">
+          <Choice value={ue.pose} onChange={v => set({ pose: v })} options={POSE_UE_OPTIONS} />
         </Field>
         <Field label="Évacuation des condensats (unité extérieure)">
-          <select value={ue.condensats} onChange={e => set({ condensats: e.target.value })}>
-            <option value="">À confirmer sur site...</option>
-            <option>Prévue / possible</option>
-            <option>Non prévue</option>
-            <option>À confirmer sur site</option>
-          </select>
+          <Choice value={ue.condensats} onChange={v => set({ condensats: v })} options={["Prévue / possible", "Non prévue", "À confirmer sur site"]} />
         </Field>
         <Field label="Accessibilité pour l'installation">
-          <select value={ue.accessibilite} onChange={e => set({ accessibilite: e.target.value })}>
-            <option value="">Sélectionner...</option>
-            <option>Facile (accès direct)</option>
-            <option>Moyenne (échelle, escabeau)</option>
-            <option>Difficile (nacelle/échafaudage nécessaire)</option>
-          </select>
+          <Choice value={ue.accessibilite} onChange={v => set({ accessibilite: v })} options={["Facile (accès direct)", "Moyenne (échelle, escabeau)", "Difficile (nacelle/échafaudage nécessaire)"]} />
         </Field>
+        <Field label="Travaux nécessaires">
+          <CheckboxGroup options={["Percement mur", "Goulottes apparentes", "Carottage", "Travaux en hauteur"]} values={ue.travaux} onChange={v => set({ travaux: v })} columns={2} />
+        </Field>
+        <Field label="Remarques (accès, esthétique, contraintes diverses)">
+          <textarea rows="2" value={ue.remarque} onChange={e => set({ remarque: e.target.value })} />
+        </Field>
+
+        <PhotoPicker label="Photos de l'emplacement extérieur" photos={ue.photos} onChange={p => set({ photos: p })} />
       </div>
-
-      <Field label="Travaux nécessaires">
-        <CheckboxGroup options={["Percement mur", "Goulottes apparentes", "Carottage", "Travaux en hauteur"]} values={ue.travaux} onChange={v => set({ travaux: v })} columns={2} />
-      </Field>
-      <Field label="Remarques (accès, esthétique, contraintes diverses)">
-        <textarea rows="2" value={ue.remarque} onChange={e => set({ remarque: e.target.value })} />
-      </Field>
-
-      <PhotoPicker label="Photos de l'emplacement extérieur" photos={ue.photos} onChange={p => set({ photos: p })} />
-    </Card>
+    </ListItem>
   );
 }
 
 /* ============================== ONGLET PAC ============================== */
 function PacTab({ pac, setPac }) {
   const set = (patch) => setPac({ ...pac, ...patch });
-  const addRoom = () => set({ rooms: [...pac.rooms, { id: uid(), nom: "", surface: "", hauteur: "", isolation: "", particularites: [], gamme: GAMMES[0], overrideCode: "", systemType: "lg", emplacement: "", distanceUE: "", niveauUE: "", solutionCondensats: "", contraintes: "", photos: [], photosTubage: [] }] });
-  const updateRoom = (id, room) => set({ rooms: pac.rooms.map(r => r.id === id ? room : r) });
-  const removeRoom = (id) => set({ rooms: pac.rooms.filter(r => r.id !== id), outdoorUnits: pac.outdoorUnits.map(u => ({ ...u, roomIds: (u.roomIds || []).filter(rid => rid !== id) })) });
+  const [isOpen, setOpen] = useOpenMap();
+  const roomDefault = pac.rooms.length === 1;
+  const ueDefault = pac.outdoorUnits.length === 1;
 
-  const addUE = () => set({ outdoorUnits: [...pac.outdoorUnits, { id: uid(), emplacement: "", roomIds: [], pose: "", overrideCode: "", condensats: "", accessibilite: "", travaux: [], remarque: "", photos: [] }] });
+  const addRoom = () => {
+    const room = { id: uid(), nom: "", surface: "", hauteur: "", isolation: "", particularites: [], gamme: GAMMES[0], overrideCode: "", systemType: "lg", emplacement: "", distanceUE: "", niveauUE: "", solutionCondensats: "", contraintes: "", photos: [], photosTubage: [] };
+    set({ rooms: [...pac.rooms, room] });
+    setOpen(room.id, true);
+    wgeScrollTo("room-" + room.id);
+  };
+  const updateRoom = (id, room) => set({ rooms: pac.rooms.map(r => r.id === id ? room : r) });
+  const removeRoom = (id) => {
+    const index = pac.rooms.findIndex(r => r.id === id);
+    const room = pac.rooms[index];
+    const linkedUe = pac.outdoorUnits.filter(u => (u.roomIds || []).includes(id)).map(u => u.id);
+    set({ rooms: pac.rooms.filter(r => r.id !== id), outdoorUnits: pac.outdoorUnits.map(u => ({ ...u, roomIds: (u.roomIds || []).filter(rid => rid !== id) })) });
+    wgeToast(room && room.nom ? `Pièce « ${room.nom} » supprimée` : "Pièce supprimée", { label: "Annuler", run: () => setPac(cur => {
+      if (!room || cur.rooms.some(r => r.id === id)) return cur;
+      const rooms = cur.rooms.slice();
+      rooms.splice(Math.min(index, rooms.length), 0, room);
+      return { ...cur, rooms, outdoorUnits: cur.outdoorUnits.map(u => linkedUe.includes(u.id) && !(u.roomIds || []).includes(id) ? { ...u, roomIds: [...(u.roomIds || []), id] } : u) };
+    }) });
+  };
+
+  const addUE = () => {
+    const ue = { id: uid(), emplacement: "", roomIds: [], pose: "", overrideCode: "", condensats: "", accessibilite: "", travaux: [], remarque: "", photos: [] };
+    set({ outdoorUnits: [...pac.outdoorUnits, ue] });
+    setOpen(ue.id, true);
+    wgeScrollTo("ue-" + ue.id);
+  };
   const updateUE = (id, ue) => set({ outdoorUnits: pac.outdoorUnits.map(u => u.id === id ? ue : u) });
-  const removeUE = (id) => set({ outdoorUnits: pac.outdoorUnits.filter(u => u.id !== id) });
+  const removeUE = (id) => {
+    const index = pac.outdoorUnits.findIndex(u => u.id === id);
+    const ue = pac.outdoorUnits[index];
+    set({ outdoorUnits: pac.outdoorUnits.filter(u => u.id !== id) });
+    wgeToast("Unité extérieure supprimée", { label: "Annuler", run: () => setPac(cur => {
+      if (!ue || cur.outdoorUnits.some(u => u.id === id)) return cur;
+      const outdoorUnits = cur.outdoorUnits.slice();
+      outdoorUnits.splice(Math.min(index, outdoorUnits.length), 0, ue);
+      return { ...cur, outdoorUnits };
+    }) });
+  };
+
+  const allRoomsOpen = pac.rooms.length > 0 && pac.rooms.every(r => isOpen(r.id, roomDefault));
+  const allUeOpen = pac.outdoorUnits.length > 0 && pac.outdoorUnits.every(u => isOpen(u.id, ueDefault));
 
   return (
     <div>
-      <SectionHeader sub="Pompe à chaleur air/air (mono ou multi-split), climatisation réversible.">1. Pompe à chaleur</SectionHeader>
+      <SectionHeader sub="Pompe à chaleur air/air (mono ou multi-split), climatisation réversible.">Pompe à chaleur</SectionHeader>
 
-      <div className="g2" style={{ marginBottom: 16 }}>
-        <Field label="Type de projet">
-          <select value={pac.typeProjet} onChange={e => set({ typeProjet: e.target.value })}>
-            <option value="">Sélectionner...</option>
-            <option>Neuf</option>
-            <option>Rénovation</option>
-          </select>
-        </Field>
-        <Field label="Usage souhaité">
-          <select value={pac.usage} onChange={e => set({ usage: e.target.value })}>
-            <option value="">Sélectionner...</option>
-            <option>Chauffage + climatisation (réversible)</option>
-            <option>Chauffage seul</option>
-            <option>Climatisation seule</option>
-          </select>
-        </Field>
+      <div className="card">
+        <div className="props">
+          <Field label="Type de projet">
+            <Choice value={pac.typeProjet} onChange={v => set({ typeProjet: v })} options={["Neuf", "Rénovation"]} />
+          </Field>
+          <Field label="Usage souhaité">
+            <Choice value={pac.usage} onChange={v => set({ usage: v })} options={["Chauffage + climatisation (réversible)", "Chauffage seul", "Climatisation seule"]} />
+          </Field>
+        </div>
       </div>
 
       <datalist id="room-suggestions">{ROOM_SUGGESTIONS.map(r => <option key={r} value={r} />)}</datalist>
 
-      <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>Unités intérieures</h3>
-      {pac.rooms.map((r, i) => <RoomCard key={r.id} room={r} idx={i} onChange={room => updateRoom(r.id, room)} onRemove={() => removeRoom(r.id)} />)}
-      <button className="no-print" onClick={addRoom} style={{ padding: "10px 16px", borderRadius: 8, border: `1px dashed ${GREEN}`, background: GREEN_LIGHT, color: GREEN, fontWeight: 700, marginBottom: 24 }}>+ Ajouter une unité intérieure</button>
+      <div className="list-head">
+        <h3>Unités intérieures</h3>
+        <span className="list-count">{pac.rooms.length}</span>
+        <div className="list-actions no-print">
+          {pac.rooms.length > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => pac.rooms.forEach(r => setOpen(r.id, !allRoomsOpen))}>{allRoomsOpen ? "Tout replier" : "Tout ouvrir"}</button>}
+        </div>
+      </div>
+      {pac.rooms.length === 0 && (
+        <div className="empty"><div className="empty-title">Aucune unité intérieure</div>Ajoutez une première pièce pour obtenir la puissance et le modèle suggéré.</div>
+      )}
+      {pac.rooms.map((r, i) => (
+        <RoomCard key={r.id} room={r} idx={i} open={isOpen(r.id, roomDefault)} onToggle={() => setOpen(r.id, !isOpen(r.id, roomDefault))}
+          onChange={room => updateRoom(r.id, room)} onRemove={() => removeRoom(r.id)} />
+      ))}
+      <button type="button" className="btn-add no-print" onClick={addRoom}><Icon name="plus" size={18} />Ajouter une unité intérieure</button>
 
-      <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>Unités extérieures</h3>
-      {pac.outdoorUnits.map((u, i) => <OutdoorUnitCard key={u.id} ue={u} idx={i} rooms={pac.rooms} onChange={ue => updateUE(u.id, ue)} onRemove={() => removeUE(u.id)} />)}
-      <button className="no-print" onClick={addUE} style={{ padding: "10px 16px", borderRadius: 8, border: `1px dashed ${GREEN}`, background: GREEN_LIGHT, color: GREEN, fontWeight: 700 }}>+ Ajouter une unité extérieure</button>
+      <div className="list-head">
+        <h3>Unités extérieures</h3>
+        <span className="list-count">{pac.outdoorUnits.length}</span>
+        <div className="list-actions no-print">
+          {pac.outdoorUnits.length > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => pac.outdoorUnits.forEach(u => setOpen(u.id, !allUeOpen))}>{allUeOpen ? "Tout replier" : "Tout ouvrir"}</button>}
+        </div>
+      </div>
+      {pac.outdoorUnits.length === 0 && (
+        <div className="empty"><div className="empty-title">Aucune unité extérieure</div>Ajoutez une unité extérieure puis cochez les pièces qui y sont raccordées.</div>
+      )}
+      {pac.outdoorUnits.map((u, i) => (
+        <OutdoorUnitCard key={u.id} ue={u} idx={i} rooms={pac.rooms} open={isOpen(u.id, ueDefault)} onToggle={() => setOpen(u.id, !isOpen(u.id, ueDefault))}
+          onChange={ue => updateUE(u.id, ue)} onRemove={() => removeUE(u.id)} />
+      ))}
+      <button type="button" className="btn-add no-print" onClick={addUE}><Icon name="plus" size={18} />Ajouter une unité extérieure</button>
     </div>
   );
 }
@@ -1481,61 +2014,40 @@ function ElecTab({ elec, setElec, totalKwChaud, boilerActive }) {
 
   return (
     <div>
-      <SectionHeader sub="Raccordement électrique de la/des unité(s) extérieure(s) et, le cas échéant, du boiler.">2. Alimentation électrique</SectionHeader>
+      <SectionHeader sub="Raccordement électrique de la/des unité(s) extérieure(s) et, le cas échéant, du boiler.">Alimentation électrique</SectionHeader>
 
       <Card title="Raccordement">
-        <div className="g2">
+        <div className="props">
           <Field label="Point de raccordement envisagé">
-            <select value={elec.point} onChange={e => set({ point: e.target.value })}>
-              <option value="">Sélectionner...</option>
-              <option>Tableau électrique principal</option>
-              <option>Tableau divisionnaire / secondaire</option>
-              <option>Prise existante à proximité</option>
-            </select>
+            <Choice value={elec.point} onChange={v => set({ point: v })} options={["Tableau électrique principal", "Tableau divisionnaire / secondaire", "Prise existante à proximité"]} />
           </Field>
           <Field label="Une prise existante peut-elle convenir ?">
-            <select value={elec.priseExistante} onChange={e => set({ priseExistante: e.target.value })}>
-              <option value="">Sélectionner...</option>
-              <option>Oui</option>
-              <option>Non, ligne dédiée nécessaire</option>
-              <option>À vérifier</option>
-            </select>
+            <Choice value={elec.priseExistante} onChange={v => set({ priseExistante: v })} options={["Oui", "Non, ligne dédiée nécessaire", "À vérifier"]} />
           </Field>
-          <Field label="Distance équipement ↔ tableau (m)"><input type="number" step="0.5" value={elec.distance} onChange={e => set({ distance: e.target.value })} /></Field>
+          <Field label="Distance équipement ↔ tableau (m)"><input type="number" inputMode="decimal" step="0.5" value={elec.distance} onChange={e => set({ distance: e.target.value })} /></Field>
           <Field label="Type de réseau">
-            <select value={elec.reseau} onChange={e => set({ reseau: e.target.value })}>
-              <option value="">Sélectionner...</option>
-              <option>Monophasé 230V</option>
-              <option>Triphasé 230V (sans neutre)</option>
-              <option>Triphasé 400V + neutre</option>
-            </select>
+            <Choice value={elec.reseau} onChange={v => set({ reseau: v })} options={["Monophasé 230V", "Triphasé 230V (sans neutre)", "Triphasé 400V + neutre"]} />
           </Field>
-        </div>
-        <Field label="Cheminement possible du câble"><textarea rows="2" value={elec.cheminement} onChange={e => set({ cheminement: e.target.value })} placeholder="Faux plafond, gaine technique, apparent en goulotte..." /></Field>
+          <Field label="Cheminement possible du câble"><textarea rows="2" value={elec.cheminement} onChange={e => set({ cheminement: e.target.value })} placeholder="Faux plafond, gaine technique, apparent en goulotte..." /></Field>
 
-        {estimW > 0 && (
-          <Alert type="info">
-            Puissance électrique estimée (indicatif, SCOP moyen ≈3,5{boilerActive ? " + boiler 2 500 W max" : ""}) : <strong>≈ {estimW} W</strong>
-            {elec.reseau === "Monophasé 230V" && <> soit ≈ <strong>{amps230} A</strong></>}. Section de câble indicative : <strong>{estimCableSection(amps230)}</strong> (à valider par l'électricien selon distance réelle et mode de pose).
-          </Alert>
-        )}
+          {estimW > 0 && (
+            <Alert type="info">
+              Puissance électrique estimée (indicatif, SCOP moyen ≈3,5{boilerActive ? " + boiler 2 500 W max" : ""}) : <strong>≈ {estimW} W</strong>
+              {elec.reseau === "Monophasé 230V" && <> soit ≈ <strong>{amps230} A</strong></>}. Section de câble indicative : <strong>{estimCableSection(amps230)}</strong> (à valider par l'électricien selon distance réelle et mode de pose).
+            </Alert>
+          )}
 
-        <div className="g2">
-          <Field label="Puissance disponible actuellement au tableau (A)"><input type="number" value={elec.puissanceDispo} onChange={e => set({ puissanceDispo: e.target.value })} placeholder="Relevé sur place" /></Field>
+          <Field label="Puissance disponible actuellement au tableau (A)"><input type="number" inputMode="decimal" value={elec.puissanceDispo} onChange={e => set({ puissanceDispo: e.target.value })} placeholder="Relevé sur place" /></Field>
           <Field label="Le tableau doit-il être adapté ?">
-            <select value={elec.tableauAdapter} onChange={e => set({ tableauAdapter: e.target.value })}>
-              <option value="">Sélectionner...</option>
-              <option>Non, compatible en l'état</option>
-              <option>Oui, ajout d'une protection</option>
-              <option>Oui, augmentation de puissance nécessaire</option>
-              <option>À vérifier</option>
-            </select>
+            <Choice value={elec.tableauAdapter} onChange={v => set({ tableauAdapter: v })} options={["Non, compatible en l'état", "Oui, ajout d'une protection", "Oui, augmentation de puissance nécessaire", "À vérifier"]} />
           </Field>
+          <Field label="Remarques"><textarea rows="2" value={elec.remarque} onChange={e => set({ remarque: e.target.value })} /></Field>
         </div>
-        <Field label="Remarques"><textarea rows="2" value={elec.remarque} onChange={e => set({ remarque: e.target.value })} /></Field>
       </Card>
 
-      <PhotoPicker label="Photos : compteur, tableau ouvert, tableau fermé, protections existantes, trajet du câble" photos={elec.photos} onChange={p => set({ photos: p })} />
+      <Card title="Photos">
+        <PhotoPicker label="Compteur, tableau ouvert, tableau fermé, protections existantes, trajet du câble" photos={elec.photos} onChange={p => set({ photos: p })} />
+      </Card>
     </div>
   );
 }
@@ -1549,36 +2061,34 @@ function BoilerTab({ boiler, setBoiler }) {
 
   return (
     <div>
-      <SectionHeader sub="Chauffe-eau thermodynamique Atlantic (gamme Explorer / Calypso, tarifs fournisseur Chauraci du 29/09/2026).">3. Boiler thermodynamique</SectionHeader>
+      <SectionHeader sub="Chauffe-eau thermodynamique Atlantic (gamme Explorer / Calypso, tarifs fournisseur Chauraci du 29/09/2026).">Boiler thermodynamique</SectionHeader>
 
       <Card title="Système de chauffage / production ECS actuel">
-        <div className="g3">
+        <div className="props">
           <Field label="Type de système actuel">
-            <select value={boiler.systemeActuel} onChange={e => set({ systemeActuel: e.target.value })}>
-              <option value="">Sélectionner...</option>
-              <option>Chaudière (gaz/mazout) avec ballon</option>
-              <option>Boiler électrique classique</option>
-              <option>Boiler thermodynamique existant</option>
-              <option>Autre</option>
-            </select>
+            <Choice value={boiler.systemeActuel} onChange={v => set({ systemeActuel: v })} options={["Chaudière (gaz/mazout) avec ballon", "Boiler électrique classique", "Boiler thermodynamique existant", "Autre"]} />
           </Field>
-          <Field label="Volume actuel (L)"><input type="number" value={boiler.volumeActuel} onChange={e => set({ volumeActuel: e.target.value })} /></Field>
-          <Field label="Âge / état approximatif"><input value={boiler.ageActuel} onChange={e => set({ ageActuel: e.target.value })} /></Field>
+          <Field label="Volume actuel (L)"><input type="number" inputMode="decimal" value={boiler.volumeActuel} onChange={e => set({ volumeActuel: e.target.value })} /></Field>
+          <Field label="Âge / état approximatif"><input value={boiler.ageActuel} onChange={e => set({ ageActuel: e.target.value })} className="w-md" /></Field>
         </div>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-          <input type="checkbox" checked={!!boiler.aEvacuer} onChange={e => set({ aEvacuer: e.target.checked })} />
-          <span style={{ fontWeight: 400 }}>L'ancien système doit être évacué</span>
-        </label>
+        <SwitchRow label="L'ancien système doit être évacué" checked={!!boiler.aEvacuer} onChange={v => set({ aEvacuer: v })} />
       </Card>
 
       <Card title="Besoins">
-        <div className="g2">
-          <Field label="Nombre d'occupants"><input type="number" value={boiler.occupants} onChange={e => set({ occupants: e.target.value })} /></Field>
+        <div className="props">
+          <Field label="Nombre d'occupants"><input type="number" inputMode="numeric" value={boiler.occupants} onChange={e => set({ occupants: e.target.value })} /></Field>
           <Field label="Modèle de boiler souhaité">
             <select value={boiler.volumeSouhaite} onChange={e => set({ volumeSouhaite: e.target.value })}>
               <option value="">À définir avec le chauffagiste...</option>
               {BOILERS.map(b => <option key={b.key} value={b.key}>{b.label}{b.hasCoil ? " (coil)" : ""}{b.split ? " (split)" : ""}</option>)}
             </select>
+            {boiler.volumeSouhaite && (() => { const b = findBoiler(boiler.volumeSouhaite);
+              if (!b) return null;
+              const extras = [];
+              if (b.hasCoil) extras.push(`serpentin à relier à une chaudière (+${DEFAULT_BOILER_COIL_SUPPLEMENT} € MO/matériel)`);
+              if (b.split) extras.push(`ballon + unité extérieure dédiée (réf. UE ${CALYPSO_OUTDOOR.ref})`);
+              return <div className="field-hint">Réf. {b.ref} · {b.volume} L{extras.length ? " · " + extras.join(" · ") : ""}</div>;
+            })()}
           </Field>
         </div>
         {boiler.occupants && (
@@ -1586,77 +2096,68 @@ function BoilerTab({ boiler, setBoiler }) {
             Repère indicatif : {parseInt(boiler.occupants) <= 2 ? "150-200 L suffit généralement pour 1-2 personnes." : parseInt(boiler.occupants) <= 4 ? "200-270 L selon usage pour 3-4 personnes." : "270 L conseillé au-delà de 4 personnes."} À confirmer avec le chauffagiste selon les habitudes de consommation.
           </Alert>
         )}
-        {boiler.volumeSouhaite && (() => { const b = findBoiler(boiler.volumeSouhaite);
-          if (!b) return null;
-          const extras = [];
-          if (b.hasCoil) extras.push(`serpentin à relier à une chaudière (+${DEFAULT_BOILER_COIL_SUPPLEMENT} € MO/matériel)`);
-          if (b.split) extras.push(`ballon + unité extérieure dédiée (réf. UE ${CALYPSO_OUTDOOR.ref})`);
-          return <div style={{ fontSize: 12.5, color: MUTED, marginTop: 4 }}>Réf. {b.ref} · {b.volume} L{extras.length ? " · " + extras.join(" · ") : ""}</div>;
-        })()}
       </Card>
 
       <Card title="Emplacement du nouveau boiler">
-        <div className="g3">
-          <Field label="Pièce prévue"><input value={boiler.piece} onChange={e => set({ piece: e.target.value })} placeholder="Ex: buanderie, chaufferie, garage" /></Field>
-          <Field label="Surface de la pièce (m²)"><input type="number" step="0.5" value={boiler.surface} onChange={e => set({ surface: e.target.value })} /></Field>
-          <Field label="Hauteur sous plafond (m)"><input type="number" step="0.1" value={boiler.hauteur} onChange={e => set({ hauteur: e.target.value })} /></Field>
-          <Field label="Volume (calc.)"><div style={{ padding: "7px 10px", background: BG, borderRadius: 6, fontWeight: 700 }}>{volume ? volume.toFixed(1) + " m³" : "-"}</div></Field>
+        <div className="props">
+          <Field label="Pièce prévue"><input value={boiler.piece} onChange={e => set({ piece: e.target.value })} placeholder="Ex: buanderie, chaufferie, garage" className="w-md" /></Field>
+          <Field label="Surface de la pièce (m²)"><input type="number" inputMode="decimal" step="0.5" value={boiler.surface} onChange={e => set({ surface: e.target.value })} /></Field>
+          <Field label="Hauteur sous plafond (m)"><input type="number" inputMode="decimal" step="0.1" value={boiler.hauteur} onChange={e => set({ hauteur: e.target.value })} /></Field>
+          <Field label="Volume (calc.)"><span className="calc-val">{volume ? volume.toFixed(1) + " m³" : "-"}</span></Field>
           <Field label="Dimensions des accès (couloirs, portes, escaliers)"><input value={boiler.dimAcces} onChange={e => set({ dimAcces: e.target.value })} placeholder="Largeur porte la plus étroite, etc." /></Field>
-        </div>
-        {volOk === false && (
-          <Alert type="warn">Volume de la pièce &lt; {BOILER_VOLUME_MIN_PIECE} m³ : la prise/rejet d'air ne peut pas se faire directement dans la pièce. Un gainage vers l'extérieur, les combles ou une autre pièce suffisamment volumineuse sera nécessaire.</Alert>
-        )}
-        {volOk === true && <Alert type="info">Volume ≥ {BOILER_VOLUME_MIN_PIECE} m³ : prise et rejet d'air directement dans la pièce possibles (sous réserve de validation chauffagiste).</Alert>}
-        <Field label="Sortie de la prise d'air (si évacuation vers l'extérieur)">
-          <select value={boiler.sortieAir} onChange={e => set({ sortieAir: e.target.value })}>
-            <option value="">Sélectionner...</option>
-            <option value="interieure">Prise/rejet dans la pièce (pas de traversée)</option>
-            <option value="mur6">Traversée de mur extérieur, jusqu'à 6 m (+{DEFAULT_BOILER_PRISE_AIR_MUR} € HTVA)</option>
-            <option value="mur-plus">Traversée de mur extérieur, plus de 6 m (prix sur mesure)</option>
-            <option value="toiture">Sortie en toiture (prix sur demande)</option>
-          </select>
-        </Field>
-        {(boiler.sortieAir === "mur-plus" || boiler.sortieAir === "toiture") && (
-          <Alert type="warn">
-            {boiler.sortieAir === "toiture" ? "Sortie en toiture : prix à établir sur mesure, non inclus dans le calcul automatique du devis." : "Traversée de mur > 6 m : prix à établir sur mesure, non inclus dans le calcul automatique du devis."}
-          </Alert>
-        )}
-        <div className="g3">
+          {volOk === false && (
+            <Alert type="warn">Volume de la pièce &lt; {BOILER_VOLUME_MIN_PIECE} m³ : la prise/rejet d'air ne peut pas se faire directement dans la pièce. Un gainage vers l'extérieur, les combles ou une autre pièce suffisamment volumineuse sera nécessaire.</Alert>
+          )}
+          {volOk === true && <Alert type="info">Volume ≥ {BOILER_VOLUME_MIN_PIECE} m³ : prise et rejet d'air directement dans la pièce possibles (sous réserve de validation chauffagiste).</Alert>}
+          <Field label="Sortie de la prise d'air (si évacuation vers l'extérieur)">
+            <Choice value={boiler.sortieAir} onChange={v => set({ sortieAir: v })} stack options={[
+              { value: "interieure", label: "Prise/rejet dans la pièce (pas de traversée)" },
+              { value: "mur6", label: `Traversée de mur extérieur, jusqu'à 6 m (+${DEFAULT_BOILER_PRISE_AIR_MUR} € HTVA)` },
+              { value: "mur-plus", label: "Traversée de mur extérieur, plus de 6 m (prix sur mesure)" },
+              { value: "toiture", label: "Sortie en toiture (prix sur demande)" },
+            ]} />
+          </Field>
+          {(boiler.sortieAir === "mur-plus" || boiler.sortieAir === "toiture") && (
+            <Alert type="warn">
+              {boiler.sortieAir === "toiture" ? "Sortie en toiture : prix à établir sur mesure, non inclus dans le calcul automatique du devis." : "Traversée de mur > 6 m : prix à établir sur mesure, non inclus dans le calcul automatique du devis."}
+            </Alert>
+          )}
           <Field label="Évacuation d'eau à proximité">
-            <select value={boiler.evacEau} onChange={e => set({ evacEau: e.target.value })}><option value="">Sélectionner...</option><option>Oui</option><option>Non</option></select>
+            <Choice value={boiler.evacEau} onChange={v => set({ evacEau: v })} options={["Oui", "Non"]} />
           </Field>
           <Field label="Raccordement électrique 230V à proximité">
-            <select value={boiler.raccordElec} onChange={e => set({ raccordElec: e.target.value })}><option value="">Sélectionner...</option><option>Oui</option><option>Non</option></select>
+            <Choice value={boiler.raccordElec} onChange={v => set({ raccordElec: v })} options={["Oui", "Non"]} />
           </Field>
           <Field label="Évacuation des condensats possible">
-            <select value={boiler.condensats} onChange={e => set({ condensats: e.target.value })}>
-              <option value="">À confirmer sur site...</option><option>Oui</option><option>Non</option><option>À confirmer sur site</option>
-            </select>
+            <Choice value={boiler.condensats} onChange={v => set({ condensats: v })} options={["Oui", "Non", "À confirmer sur site"]} />
           </Field>
+          {volOk === false && (
+            <Field label="Longueur de gainage estimée (m)" hint={`${BOILER_GAINAGE_INCLUS_M} m inclus dans le forfait ; au-delà, supplément ≈45 €/m.`}>
+              <input type="number" inputMode="decimal" step="0.5" value={boiler.longueurGainage} onChange={e => set({ longueurGainage: e.target.value })} />
+            </Field>
+          )}
         </div>
-        {volOk === false && (
-          <Field label="Longueur de gainage estimée (m)" hint={`${BOILER_GAINAGE_INCLUS_M} m inclus dans le forfait ; au-delà, supplément ≈45 €/m.`}>
-            <input type="number" step="0.5" value={boiler.longueurGainage} onChange={e => set({ longueurGainage: e.target.value })} />
-          </Field>
-        )}
       </Card>
 
       <Card title="Raccordements hydrauliques (important)">
-        <div className="g3">
+        <div className="props">
           <Field label="Position arrivée eau froide"><input value={boiler.arriveeFroide} onChange={e => set({ arriveeFroide: e.target.value })} /></Field>
           <Field label="Position départ eau chaude"><input value={boiler.departChaude} onChange={e => set({ departChaude: e.target.value })} /></Field>
           <Field label="Position du collecteur sanitaire"><input value={boiler.collecteur} onChange={e => set({ collecteur: e.target.value })} /></Field>
         </div>
       </Card>
 
-      <PhotoPicker label="Photos : boiler/chaudière existants, collecteur & raccordements, emplacement prévu, accès, évacuation condensats, tableau électrique, passages gaines d'air"
-        photos={boiler.photos} onChange={p => set({ photos: p })} />
+      <Card title="Photos">
+        <PhotoPicker label="Boiler/chaudière existants, collecteur & raccordements, emplacement prévu, accès, évacuation condensats, tableau électrique, passages gaines d'air"
+          photos={boiler.photos} onChange={p => set({ photos: p })} />
+      </Card>
     </div>
   );
 }
 
 /* ============================== APERÇU / RAPPORT ============================== */
-function ReportTab({ data }) {
+// Informations manquantes pour le briefing installateur (aussi affichées en pastille dans la navigation).
+function wgeMissingInfo(data) {
   const missing = [];
   if (!data.client.nom) missing.push("Nom du client");
   if (!data.client.adresse) missing.push("Adresse du chantier");
@@ -1669,6 +2170,11 @@ function ReportTab({ data }) {
     if (!data.boiler.piece) missing.push("Boiler : pièce d'emplacement non renseignée");
     if (!data.boiler.condensats) missing.push("Boiler : évacuation condensats à confirmer");
   }
+  return missing;
+}
+
+function ReportTab({ data }) {
+  const missing = wgeMissingInfo(data);
 
   let total = 0;
   data.pac.rooms.filter(r => r.systemType === "innova").forEach(() => {
@@ -1712,18 +2218,18 @@ function ReportTab({ data }) {
 
   return (
     <div>
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+      <div className="no-print page-head">
         <SectionHeader sub="Document de synthèse à transmettre à l'installateur / chauffagiste pour validation du dimensionnement avant chantier.">Briefing de chantier pour l'installateur</SectionHeader>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <button onClick={() => wgePrint("Briefing chantier PAC", data.client.nom)} style={{ padding: "9px 18px", borderRadius: 8, border: "none", background: GREEN, color: WHITE, fontWeight: 700 }}>🖨 Imprimer / Exporter PDF</button>
+          <button type="button" className="btn btn-primary" onClick={() => wgePrint("Briefing chantier PAC", data.client.nom)}><Icon name="printer" size={16} />Exporter en PDF</button>
         </div>
       </div>
 
       {missing.length > 0 && (
         <div className="no-print">
           <Alert type="warn">
-            <div style={{ marginBottom: 4 }}>⚠ Informations manquantes ({missing.length}) :</div>
-            <ul style={{ marginLeft: 18 }}>{missing.map((m, i) => <li key={i}>{m}</li>)}</ul>
+            <div style={{ fontWeight: 700 }}>Informations manquantes ({missing.length})</div>
+            <ul>{missing.map((m, i) => <li key={i}>{m}</li>)}</ul>
           </Alert>
         </div>
       )}
@@ -1891,18 +2397,29 @@ function PriceTab({ data, pricing, setPricing }) {
 
   return (
     <div className="no-print">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+      <div className="page-head">
         <SectionHeader sub="Modèles retenus, détail des lignes de coût (modifiables) puis calcul de la marge et de la commission.">Calcul du prix</SectionHeader>
+      </div>
+
+      <div className="sum-strip" aria-live="polite">
+        <div>
+          <div className="sum-label">Prix final client (HTVA)</div>
+          <div className="sum-value">{fmtRound(bd.prixFinal)} €</div>
+        </div>
+        <div className="sum-side">
+          <div>Coût total {fmt(bd.coutTotal)} €</div>
+          <div>Marge ×{String(pricing.multiplicateur || 1).replace(".", ",")} · commission {bd.commissionPct} %</div>
+        </div>
       </div>
 
       <Card title="Modèles retenus">
         {modeles.length === 0 ? (
           <div style={{ fontSize: 12, color: MUTED }}>Aucun modèle sélectionné pour le moment (onglets Pompe à chaleur / Boiler thermo).</div>
         ) : (
-          <table className="preview-table"><thead>
+          <table className="preview-table resp"><thead>
             <tr><th>Type</th><th>Repère</th><th>Modèle</th><th>Caractéristiques</th></tr>
           </thead><tbody>
-            {modeles.map((m, i) => <tr key={i}><td>{m.type}</td><td>{m.repere}</td><td style={{ fontWeight: 700 }}>{m.code}</td><td>{m.spec}</td></tr>)}
+            {modeles.map((m, i) => <tr key={i}><td className="c-sub">{m.type}</td><td className="c-main">{m.repere}</td><td className="c-meta" style={{ fontWeight: 700 }}>{m.code}</td><td className="c-sub">{m.spec}</td></tr>)}
           </tbody></table>
         )}
       </Card>
@@ -1915,70 +2432,71 @@ function PriceTab({ data, pricing, setPricing }) {
         {bd.lines.length === 0 ? (
           <div style={{ fontSize: 12, color: MUTED }}>Aucune ligne pour le moment (onglet Pompe à chaleur / Boiler).</div>
         ) : (
-          <table className="preview-table"><thead>
+          <table className="preview-table resp"><thead>
             <tr><th>Ligne</th><th style={{ width: "12%" }}>Réf.</th><th style={{ width: "9%" }}>Qté</th><th style={{ width: "16%" }}>Tarif par défaut</th><th style={{ width: "18%" }}>Tarif retenu</th><th style={{ width: "6%" }}></th></tr>
           </thead><tbody>
             {bd.lines.map(l => (
               <tr key={l.key} style={l.overridden ? { background: ORANGE_BG } : undefined}>
-                <td>{l.label}{l.overridden && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, color: ORANGE }}>● modifié</span>}</td>
-                <td>{l.code || "-"}</td>
-                <td>{l.qty}</td>
-                <td>{fmt(l.defaultTotal)} €</td>
-                <td>
-                  <input type="number" step="1" placeholder={fmt(l.defaultTotal)}
+                <td className="c-main">{l.label}{l.overridden && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, color: ORANGE }}>● modifié</span>}</td>
+                <td className="c-meta" data-l="Réf.">{l.code || "-"}</td>
+                <td className="c-meta" data-l="Qté">{l.qty}</td>
+                <td className="c-meta" data-l="Défaut">{fmt(l.defaultTotal)} €</td>
+                <td className="c-in">
+                  <input type="number" inputMode="decimal" step="1" placeholder={fmt(l.defaultTotal)} aria-label={"Tarif retenu : " + l.label}
                     value={pricing.overrides && pricing.overrides[l.key] != null ? pricing.overrides[l.key] : ""}
                     onChange={e => setOverride(l.key, e.target.value)} style={{ width: "100%" }} />
+                  {l.overridden && <button type="button" className="icon-btn mobile-only" onClick={() => setOverride(l.key, "")} title="Revenir au tarif par défaut" aria-label="Revenir au tarif par défaut" style={{ width: 32, height: 32 }}><Icon name="undo" size={15} /></button>}
                 </td>
-                <td>{l.overridden && <button onClick={() => setOverride(l.key, "")} title="Revenir au tarif par défaut" style={{ background: "none", border: "none", color: MUTED, fontSize: 16 }}>↺</button>}</td>
+                <td className="c-empty">{l.overridden && <button type="button" className="icon-btn" onClick={() => setOverride(l.key, "")} title="Revenir au tarif par défaut" aria-label="Revenir au tarif par défaut" style={{ width: 32, height: 32 }}><Icon name="undo" size={15} /></button>}</td>
               </tr>
             ))}
           </tbody></table>
         )}
-        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, maxWidth: 520 }}>
-          <div style={{ fontSize: 12.5 }}>Sous-total lignes</div><div style={{ fontSize: 12.5, fontWeight: 700, textAlign: "right" }}>{fmt(bd.coutMateriel)} €</div>
+        <div className="totals" style={{ marginTop: 12 }}>
+          <div>Sous-total lignes</div><div className="r">{fmt(bd.coutMateriel)} €</div>
         </div>
         <div style={{ marginTop: 8 }}>
           <Field label="Frais annexes (accessoires spécifiques, suppléments hors lignes ci-dessus)" hint="Montant en €, coût réel, hors marge.">
-            <input type="number" step="10" value={pricing.fraisAnnexes} onChange={e => setPricing({ ...pricing, fraisAnnexes: e.target.value })} style={{ maxWidth: 200 }} />
+            <input type="number" inputMode="decimal" step="10" value={pricing.fraisAnnexes} onChange={e => setPricing({ ...pricing, fraisAnnexes: e.target.value })} style={{ maxWidth: 200 }} />
           </Field>
         </div>
-        <div style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, maxWidth: 520 }}>
-          <div style={{ fontSize: 13, borderTop: `1px solid ${BORDER}`, paddingTop: 6, fontWeight: 700 }}>Coût total</div><div style={{ fontSize: 13, fontWeight: 700, textAlign: "right", borderTop: `1px solid ${BORDER}`, paddingTop: 6 }}>{fmt(bd.coutTotal)} €</div>
+        <div className="totals" style={{ marginTop: 6, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
+          <div style={{ fontWeight: 700 }}>Coût total</div><div className="r">{fmt(bd.coutTotal)} €</div>
         </div>
       </Card>
 
       <Card title="Marge, commission et prix final">
-        <div className="g3">
+        <div className="props">
           <Field label="Multiplicateur de marge" hint="Prix de vente = coût total × multiplicateur (prix final arrondi à l'euro). Défaut : 1,4. Boutons ± : pas de 0,05. Saisie manuelle : pas de 0,001.">
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <button type="button" title="- 0,05"
                 onClick={() => setPricing({ ...pricing, multiplicateur: Math.max(1, Math.round(((parseFloat(pricing.multiplicateur) || 1) - 0.05) * 1000) / 1000).toFixed(3) })}
-                style={{ width: 34, height: 34, flex: "0 0 auto", borderRadius: 6, border: `1px solid ${BORDER}`, background: WHITE, fontWeight: 700, fontSize: 16 }}>−</button>
-              <input type="number" step="0.001" min="1" value={pricing.multiplicateur} onChange={e => setPricing({ ...pricing, multiplicateur: e.target.value })} style={{ textAlign: "center" }} />
+                className="step-btn">−</button>
+              <input type="number" inputMode="decimal" step="0.001" min="1" value={pricing.multiplicateur} onChange={e => setPricing({ ...pricing, multiplicateur: e.target.value })} style={{ textAlign: "center", maxWidth: 110 }} aria-label="Multiplicateur de marge" />
               <button type="button" title="+ 0,05"
                 onClick={() => setPricing({ ...pricing, multiplicateur: (Math.round(((parseFloat(pricing.multiplicateur) || 1) + 0.05) * 1000) / 1000).toFixed(3) })}
-                style={{ width: 34, height: 34, flex: "0 0 auto", borderRadius: 6, border: `1px solid ${BORDER}`, background: WHITE, fontWeight: 700, fontSize: 16 }}>+</button>
+                className="step-btn">+</button>
             </div>
           </Field>
           <Field label="Commission (% de la marge, ajoutée au prix)">
-            <div style={{ display: "flex", gap: 6 }}>
+            <div className="seg" role="radiogroup">
               {COMMISSION_STEPS.map(p => (
-                <button key={p} onClick={() => setPricing({ ...pricing, commissionPct: p })}
-                  style={{ flex: 1, padding: "8px 0", borderRadius: 6, border: "1px solid " + (Number(pricing.commissionPct) === p ? GREEN : BORDER), background: Number(pricing.commissionPct) === p ? GREEN : WHITE, color: Number(pricing.commissionPct) === p ? WHITE : TEXT, fontWeight: 700, fontSize: 13 }}>
+                <button type="button" key={p} role="radio" aria-checked={Number(pricing.commissionPct) === p} onClick={() => setPricing({ ...pricing, commissionPct: p })}
+                  className={Number(pricing.commissionPct) === p ? "on" : ""}>
                   {p}%
                 </button>
               ))}
             </div>
           </Field>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, maxWidth: 520 }}>
-          <div style={{ fontSize: 12.5 }}>Prix de vente (coût × {pricing.multiplicateur || 1})</div><div style={{ fontSize: 12.5, fontWeight: 700, textAlign: "right" }}>{fmt(bd.prixVente)} €</div>
-          <div style={{ fontSize: 12.5, color: PURPLE }}>Marge brute</div><div style={{ fontSize: 12.5, fontWeight: 700, textAlign: "right", color: PURPLE }}>{fmt(bd.marge)} € ({fmt(bd.margePct)}%)</div>
-          <div style={{ fontSize: 12.5 }}>Commission ({bd.commissionPct}% de la marge)</div><div style={{ fontSize: 12.5, fontWeight: 700, textAlign: "right" }}>{fmt(bd.commission)} €</div>
+        <div className="totals">
+          <div>Prix de vente (coût × {pricing.multiplicateur || 1})</div><div className="r">{fmt(bd.prixVente)} €</div>
+          <div style={{ color: PURPLE }}>Marge brute</div><div className="r" style={{ color: PURPLE }}>{fmt(bd.marge)} € ({fmt(bd.margePct)}%)</div>
+          <div>Commission ({bd.commissionPct}% de la marge)</div><div className="r">{fmt(bd.commission)} €</div>
         </div>
-        <div style={{ marginTop: 14, padding: 14, background: GREEN_LIGHT, borderRadius: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontWeight: 700, color: GREEN }}>PRIX FINAL CLIENT (HTVA)</div>
-          <div style={{ fontWeight: 700, color: GREEN, fontSize: 22 }}>{fmtRound(bd.prixFinal)} €</div>
+        <div className="final-box">
+          <div>PRIX FINAL CLIENT (HTVA)</div>
+          <div className="v">{fmtRound(bd.prixFinal)} €</div>
         </div>
         <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>Prix final arrondi à l'euro (sans décimale). Marge et commission restent internes : seul le prix final apparaît sur le devis client (onglet Devis).</div>
       </Card>
@@ -2317,10 +2835,10 @@ function DevisTab({ data, pricing, setPricing }) {
 
   return (
     <div>
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+      <div className="no-print page-head">
         <SectionHeader sub="Devis client, mis en forme pour impression / export PDF. Le prix provient de l'onglet Calcul du prix.">Devis</SectionHeader>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <button onClick={() => wgePrint("Devis PAC", data.client.nom)} style={{ padding: "9px 18px", borderRadius: 8, border: "none", background: GREEN, color: WHITE, fontWeight: 700 }}>🖨 Imprimer / Exporter le devis PDF</button>
+          <button type="button" className="btn btn-primary" onClick={() => wgePrint("Devis PAC", data.client.nom)}><Icon name="printer" size={16} />Exporter le devis en PDF</button>
         </div>
       </div>
 
@@ -2519,8 +3037,43 @@ function DevisTab({ data, pricing, setPricing }) {
 
 
 /* ============================== APP ============================== */
+// Étapes de l'outil, dans l'ordre. Mêmes libellés sur ordinateur (barre latérale) et téléphone (barre du bas).
+const WGE_NAV = [
+  { key: "chantier", label: "Chantier", title: "Chantier", icon: "home", group: "Relevé" },
+  { key: "pac", label: "PAC", title: "Pompe à chaleur", icon: "wind", group: "Relevé" },
+  { key: "elec", label: "Élec.", title: "Électricité", icon: "zap", group: "Relevé" },
+  { key: "boiler", label: "Boiler", title: "Boiler", icon: "droplet", group: "Relevé" },
+  { key: "prix", label: "Prix", title: "Calcul du prix", icon: "calc", group: "Chiffrage" },
+  { key: "rapport", label: "Briefing", title: "Briefing installateur", icon: "clipboard", group: "Documents" },
+  { key: "devis", label: "Devis", title: "Devis client", icon: "file", group: "Documents" },
+];
+const WGE_NAV_GROUPS = ["Relevé", "Chiffrage", "Documents"];
+
 function App() {
-  const [tab, setTab] = useState("chantier");
+  const [tab, setTabState] = useState(function () {
+    const h = (window.location.hash || "").replace("#", "");
+    return WGE_NAV.some(n => n.key === h) ? h : "chantier";
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const wgeAuth = React.useContext(WgeAuthContext);
+  // Change d'étape : remonte en haut de page et mémorise l'étape dans l'adresse (#pac, #devis...),
+  // sans toucher au paramètre ?ref= du dossier.
+  function setTab(k) {
+    setTabState(k);
+    setMenuOpen(false);
+    try { window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + k); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  // Téléphone : la barre du bas se masque pendant la saisie pour laisser la place au clavier.
+  useEffect(function () {
+    if (!WGE_IS_TOUCH) return;
+    const isField = (el) => !!el && ((el.tagName === "INPUT" && !/^(checkbox|radio|range|file|button|submit)$/i.test(el.type)) || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+    const on = (e) => { if (isField(e.target)) document.body.classList.add("kb-open"); };
+    const off = () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove("kb-open"); }, 60);
+    document.addEventListener("focusin", on);
+    document.addEventListener("focusout", off);
+    return () => { document.removeEventListener("focusin", on); document.removeEventListener("focusout", off); };
+  }, []);
   const [client, setClient] = useState({ nom: "", adresse: "", tel: "", email: "", langue: "FR" });
   const [chantier, setChantier] = useState({ date: "", technicien: "" });
   const [pm, setPm] = useState({ nom: "", tel: "", email: "" }); // [SOCLE] Project Manager
@@ -2648,118 +3201,181 @@ function App() {
       setOdooLoading(false);
     });
   }
-  const TABS = [
-    { key: "chantier", label: "🏠 Chantier" },
-    { key: "pac", label: "❄️ Pompe à chaleur" },
-    { key: "elec", label: "⚡ Électricité" },
-    { key: "boiler", label: "🚿 Boiler thermo" },
-    { key: "prix", label: "🧮 Calcul du prix" },
-    { key: "rapport", label: "📋 Briefing installateur" },
-    { key: "devis", label: "💶 Devis" },
-  ];
+  // Navigation : barre latérale sur ordinateur, barre du bas sur téléphone (mêmes libellés, même ordre).
+  const navIdx = WGE_NAV.findIndex(n => n.key === tab);
+  const prevStep = navIdx > 0 ? WGE_NAV[navIdx - 1] : null;
+  const nextStep = navIdx >= 0 && navIdx < WGE_NAV.length - 1 ? WGE_NAV[navIdx + 1] : null;
+  const missingCount = wgeMissingInfo(data).length;
+  let prixFinalNav = 0;
+  try { prixFinalNav = computeDevisBreakdown(data, pricing).prixFinal || 0; } catch (e) { prixFinalNav = 0; }
+  const navMeta = (k) => {
+    if (k === "pac" && modules.pac && pac.rooms.length) return String(pac.rooms.length);
+    if (k === "prix" && prixFinalNav > 0) return Math.round(prixFinalNav).toLocaleString("fr-BE") + " €";
+    return "";
+  };
+  const navDim = (k) => (k === "pac" && !modules.pac) || (k === "boiler" && !modules.boiler);
+  const lastSavedTime = lastSaved ? (function () { try { return new Date(lastSaved).toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } })() : "";
+  const save = !wgeRef ? { cls: "", label: "Hors dossier", icon: null, title: "Ajoutez ?ref=Sxxxxx à l'adresse pour enregistrer automatiquement." }
+    : saveStatus === "saving" ? { cls: "busy", label: "Enregistrement…", icon: null, title: "Enregistrement en cours" }
+    : saveStatus === "error" ? { cls: "err", label: "Échec, réessayer", icon: "alert", title: "L'enregistrement a échoué. Toucher pour réessayer." }
+    : (saveStatus === "saved" || lastSaved) ? { cls: "ok", label: "Enregistré", icon: "check", title: lastSavedTime ? "Dernier enregistrement à " + lastSavedTime : "Enregistré" }
+    : { cls: "", label: "Prêt", icon: null, title: "Enregistrement automatique activé" };
+  const onSavePill = () => {
+    if (!wgeRef) { wgeToast("Ajoutez ?ref=Sxxxxx à l'adresse pour enregistrer ce devis."); return; }
+    wgeSaveNow();
+  };
+  const goStep = (n) => (
+    <>{n.key === "rapport" && missingCount > 0
+      ? <span className="count-warn" title={missingCount + " information(s) manquante(s)"}>{missingCount}</span>
+      : navMeta(n.key) ? <span className="side-meta">{navMeta(n.key)}</span> : null}</>
+  );
 
   return (
-    <div>
-      <div className="no-print" style={{ background: WHITE, borderBottom: `1px solid ${BORDER}`, padding: "14px 20px", position: "sticky", top: 0, zIndex: 10 }}>
-        <div style={{ fontWeight: 700, color: GREEN, fontSize: 16 }}>🌿 We Green Energy</div>
-        <div style={{ fontSize: 13, color: MUTED }}>Outil de devis PAC : Pompes à chaleur & Boilers thermodynamiques (prototype)</div>
-      </div>
+    <div className="app">
+      <aside className="app-side no-print" aria-label="Navigation">
+        <div className="side-brand">
+          <span className="brand-mark"><Icon name="leaf" size={17} /></span>
+          <div style={{ minWidth: 0 }}>
+            <div className="brand-name">Devis PAC</div>
+            <div className="brand-sub">We Green Energy</div>
+          </div>
+        </div>
+        {WGE_NAV_GROUPS.map(g => (
+          <div key={g}>
+            <div className="side-group">{g}</div>
+            {WGE_NAV.filter(n => n.group === g).map(n => (
+              <button type="button" key={n.key} data-tab={n.key} onClick={() => setTab(n.key)} aria-current={tab === n.key ? "page" : undefined}
+                className={"side-item" + (tab === n.key ? " on" : "") + (navDim(n.key) ? " dim" : "")}>
+                <Icon name={n.icon} size={18} /><span>{n.label}</span>{goStep(n)}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="side-foot">
+          {wgeRef ? <div>Dossier {wgeRef} · enregistrement automatique, photos comprises.</div> : <div>Ouvrez cette page avec ?ref=Sxxxxx pour enregistrer automatiquement le devis.</div>}
+          {wgeAuth && (
+            <div className="side-account">
+              <span title={wgeAuth.email}>{wgeAuth.email}</span>
+              <button type="button" className="link-btn" onClick={wgeAuth.signOut}>Se déconnecter</button>
+            </div>
+          )}
+        </div>
+      </aside>
 
-      <div className="no-print" style={{ display: "flex", gap: 6, padding: "10px 16px", background: WHITE, borderBottom: `1px solid ${BORDER}`, flexWrap: "wrap", position: "sticky", top: 62, zIndex: 9 }}>
-        {TABS.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)}
-            style={{ padding: "8px 14px", borderRadius: 20, border: "1px solid " + (tab === t.key ? GREEN : BORDER), background: tab === t.key ? GREEN : WHITE, color: tab === t.key ? WHITE : TEXT, fontWeight: 600, fontSize: 13 }}>
-            {t.label}
+      <header className="app-top no-print">
+        <div className="top-titles">
+          <div className="top-kicker">{wgeRef ? "Dossier " + wgeRef : "Devis PAC · We Green Energy"}</div>
+          <div className="top-title">{client.nom || "Nouveau devis"}</div>
+        </div>
+        <button type="button" className={"save-pill " + save.cls} onClick={onSavePill} title={save.title} aria-live="polite">
+          {save.cls === "busy" && <span className="spin" aria-hidden="true" />}
+          {save.icon && <Icon name={save.icon} size={14} />}
+          <span>{save.label}</span>
+        </button>
+        <div className="top-menu">
+          <button type="button" className="icon-btn" aria-label="Plus d'actions" aria-expanded={menuOpen} onClick={() => setMenuOpen(o => !o)}><Icon name="more" /></button>
+          {menuOpen && (
+            <>
+              <div className="menu-scrim" onClick={() => setMenuOpen(false)} />
+              <div className="menu" role="menu">
+                {wgeAuth && <div className="menu-info">{wgeAuth.email}</div>}
+                <button type="button" role="menuitem" disabled={!wgeRef} onClick={() => { setMenuOpen(false); wgeSaveNow(); }}><Icon name="check" size={16} />Enregistrer maintenant</button>
+                <button type="button" role="menuitem" disabled={!wgeRef || odooLoading} onClick={() => { setTab("chantier"); wgeRefreshFromOdoo(); }}><Icon name="refresh" size={16} />Importer depuis Odoo</button>
+                {wgeAuth && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); wgeAuth.signOut(); }}><Icon name="logout" size={16} />Se déconnecter</button>}
+              </div>
+            </>
+          )}
+        </div>
+      </header>
+
+      <main className="app-main">
+        <div className="app-content">
+          {tab === "chantier" && (
+            <div>
+              <SectionHeader sub="Informations générales du chantier.">Chantier</SectionHeader>
+              {/* [SOCLE] Barre import Odoo + sauvegarde */}
+              <div className="card no-print">
+                <div className="card-head">
+                  <span className="card-title">Dossier</span>
+                  {wgeRef && <span className="badge">{wgeRef}</span>}
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button type="button" className="btn" onClick={wgeRefreshFromOdoo} disabled={odooLoading || !wgeRef}>
+                    {odooLoading ? <span className="spin" aria-hidden="true" /> : <Icon name="refresh" size={16} />}
+                    {odooLoading ? "Import Odoo…" : "Importer depuis Odoo"}
+                  </button>
+                  <button type="button" className="btn" onClick={wgeSaveNow} disabled={!wgeRef}><Icon name="check" size={16} />Enregistrer</button>
+                </div>
+                {odooMsg && <div className={"alert " + (odooMsg.charAt(0) === "✓" ? "info" : "error")} style={{ marginTop: 12, marginBottom: 0 }}>{odooMsg}</div>}
+                <div className="field-hint" style={{ marginTop: 10 }}>
+                  {wgeRef ? ("Enregistrement automatique dans le dossier " + wgeRef + ", photos comprises.") : "Astuce : ouvrez cette page avec ?ref=Sxxxxx pour enregistrer automatiquement le devis."}
+                </div>
+              </div>
+              <Card title="Client">
+                <div className="props">
+                  <Field label="Nom du client"><input value={client.nom} onChange={e => setClient({ ...client, nom: e.target.value })} className="w-lg" autoComplete="off" /></Field>
+                  <Field label="Adresse du chantier"><input value={client.adresse} onChange={e => setClient({ ...client, adresse: e.target.value })} className="w-lg" autoComplete="off" /></Field>
+                  <Field label="Téléphone"><input type="tel" inputMode="tel" value={client.tel} onChange={e => setClient({ ...client, tel: e.target.value })} autoComplete="off" /></Field>
+                  <Field label="Email"><input type="email" inputMode="email" value={client.email} onChange={e => setClient({ ...client, email: e.target.value })} autoComplete="off" /></Field>
+                  <Field label="Langue du client">
+                    <Segmented value={client.langue || "FR"} onChange={v => setClient({ ...client, langue: v })} options={[{ value: "FR", label: "Français" }, { value: "NL", label: "Nederlands" }, { value: "EN", label: "English" }]} />
+                  </Field>
+                </div>
+                {client.langue && client.langue !== "FR" && (
+                  <Alert type="info">Le devis sera automatiquement traduit en {client.langue === "NL" ? "néerlandais" : "anglais"} dans l'onglet Devis.</Alert>
+                )}
+              </Card>
+              <Card title="Visite">
+                <div className="props">
+                  <Field label="Date"><input type="date" value={chantier.date} onChange={e => setChantier({ ...chantier, date: e.target.value })} /></Field>
+                  <Field label="Project Manager" hint={pm.nom && (pm.tel || pm.email) ? [pm.tel, pm.email].filter(Boolean).join(" · ") : undefined}>
+                    <select value={pm.nom || ""} onChange={e => { var n = e.target.value; var info = WGE_PM_DATA[n] || { tel: "", email: "" }; setPm({ nom: n, tel: info.tel, email: info.email }); setChantier(function(p){ return Object.assign({}, p, { technicien: n }); }); }}>
+                      <option value="">Sélectionner</option>
+                      {Object.keys(WGE_PM_DATA).map(function(m){ return <option key={m} value={m}>{m}</option>; })}
+                    </select>
+                  </Field>
+                  <Field label="Technicien (visite)"><input value={chantier.technicien} onChange={e => setChantier({ ...chantier, technicien: e.target.value })} className="w-md" /></Field>
+                </div>
+              </Card>
+              <Card title="Modules concernés par ce chantier">
+                <SwitchRow label="Pompe à chaleur air/air" checked={modules.pac} onChange={v => setModules({ ...modules, pac: v })} />
+                <SwitchRow label="Boiler thermodynamique" checked={modules.boiler} onChange={v => setModules({ ...modules, boiler: v })} />
+              </Card>
+              <Card title="Commentaires généraux">
+                <textarea rows="3" value={comments} onChange={e => setComments(e.target.value)} placeholder="Contexte général, demandes particulières du client, visite technique complémentaire nécessaire..." />
+              </Card>
+            </div>
+          )}
+
+          {tab === "pac" && modules.pac && <PacTab pac={pac} setPac={setPac} />}
+          {tab === "pac" && !modules.pac && <Alert type="warn">Le module "Pompe à chaleur" est désactivé pour ce chantier (voir onglet Chantier).</Alert>}
+
+          {tab === "elec" && <ElecTab elec={elec} setElec={setElec} totalKwChaud={totalKwChaud} boilerActive={modules.boiler} />}
+
+          {tab === "boiler" && modules.boiler && <BoilerTab boiler={boiler} setBoiler={setBoiler} />}
+          {tab === "boiler" && !modules.boiler && <Alert type="warn">Le module "Boiler thermodynamique" est désactivé pour ce chantier (voir onglet Chantier).</Alert>}
+
+          {tab === "prix" && <PriceTab data={data} pricing={pricing} setPricing={setPricing} />}
+          {tab === "rapport" && <ReportTab data={data} />}
+          {tab === "devis" && <DevisTab data={data} pricing={pricing} setPricing={setPricing} />}
+
+          <div className="pager no-print">
+            {prevStep && <button type="button" className="btn" onClick={() => setTab(prevStep.key)}><Icon name="chevron-left" size={16} /><span>{prevStep.title}</span></button>}
+            {nextStep && <button type="button" className="btn btn-soft next" onClick={() => setTab(nextStep.key)}><span>{nextStep.title}</span><Icon name="chevron-right" size={16} /></button>}
+          </div>
+        </div>
+      </main>
+
+      <nav className="app-nav no-print" aria-label="Étapes">
+        {WGE_NAV.map(n => (
+          <button type="button" key={n.key} data-tab={n.key} onClick={() => setTab(n.key)} aria-current={tab === n.key ? "page" : undefined}
+            className={"nav-tab" + (tab === n.key ? " on" : "") + (navDim(n.key) ? " dim" : "")}>
+            <span className="nav-ico"><Icon name={n.icon} size={21} />{n.key === "rapport" && missingCount > 0 && <span className="nav-dot" />}</span>
+            <span className="nav-label">{n.label}</span>
           </button>
         ))}
-      </div>
-
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "20px 16px 60px" }}>
-        {tab === "chantier" && (
-          <div>
-            <SectionHeader sub="Informations générales du chantier.">Chantier</SectionHeader>
-            {/* [SOCLE] Barre import Odoo + sauvegarde */}
-            <div className="no-print" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", background: GREEN_LIGHT, border: "1px solid " + GREEN_MID, borderRadius: 12, padding: "10px 14px", marginBottom: 14 }}>
-              <button onClick={wgeRefreshFromOdoo} disabled={odooLoading || !wgeRef}
-                style={{ display: "flex", alignItems: "center", gap: 7, background: odooLoading ? "#8fbf9f" : GREEN, color: WHITE, border: "none", borderRadius: 8, padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: (odooLoading || !wgeRef) ? "default" : "pointer", opacity: !wgeRef ? 0.5 : 1 }}>
-                {odooLoading ? "⏳ Import Odoo…" : "🔄 Importer depuis Odoo"}
-              </button>
-              <button onClick={wgeSaveNow} disabled={!wgeRef}
-                style={{ background: WHITE, color: GREEN, border: "1px solid " + GREEN, borderRadius: 8, padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: !wgeRef ? "default" : "pointer", opacity: !wgeRef ? 0.5 : 1 }}>
-                💾 Enregistrer
-              </button>
-              <span style={{ fontSize: 12, fontWeight: 600, color: saveStatus === "error" ? RED : saveStatus === "saved" ? GREEN : MUTED }}>
-                {saveStatus === "saving" ? "Enregistrement…" : saveStatus === "saved" ? "✓ Enregistré" : saveStatus === "error" ? "⚠ Échec de l'enregistrement" : (wgeRef ? "" : "Ajoutez ?ref=Sxxxxx à l'URL")}
-              </span>
-              {odooMsg && <span style={{ fontSize: 12, fontWeight: 600, color: odooMsg.charAt(0) === "✓" ? GREEN : RED, background: odooMsg.charAt(0) === "✓" ? GREEN_LIGHT : RED_BG, padding: "4px 10px", borderRadius: 6, marginLeft: "auto" }}>{odooMsg}</span>}
-            </div>
-            <Card title="Client">
-              <div className="g2">
-                <Field label="Nom du client"><input value={client.nom} onChange={e => setClient({ ...client, nom: e.target.value })} /></Field>
-                <Field label="Adresse du chantier"><input value={client.adresse} onChange={e => setClient({ ...client, adresse: e.target.value })} /></Field>
-                <Field label="Téléphone"><input value={client.tel} onChange={e => setClient({ ...client, tel: e.target.value })} /></Field>
-                <Field label="Email"><input value={client.email} onChange={e => setClient({ ...client, email: e.target.value })} /></Field>
-                <Field label="Langue du client">
-                  <select value={client.langue || "FR"} onChange={e => setClient({ ...client, langue: e.target.value })}>
-                    <option value="FR">Français (FR)</option>
-                    <option value="NL">Nederlands (NL)</option>
-                    <option value="EN">English (EN)</option>
-                  </select>
-                </Field>
-              </div>
-              {client.langue && client.langue !== "FR" && (
-                <div style={{ marginTop: 8 }}>
-                  <Alert type="info">Le devis sera automatiquement traduit en {client.langue === "NL" ? "néerlandais" : "anglais"} dans l'onglet Devis.</Alert>
-                </div>
-              )}
-            </Card>
-            <Card title="Visite">
-              <div className="g2">
-                <Field label="Date"><input type="date" value={chantier.date} onChange={e => setChantier({ ...chantier, date: e.target.value })} /></Field>
-                <Field label="Project Manager">
-                  <select value={pm.nom || ""} onChange={e => { var n = e.target.value; var info = WGE_PM_DATA[n] || { tel: "", email: "" }; setPm({ nom: n, tel: info.tel, email: info.email }); setChantier(function(p){ return Object.assign({}, p, { technicien: n }); }); }}>
-                    <option value="">— Sélectionner —</option>
-                    {Object.keys(WGE_PM_DATA).map(function(m){ return <option key={m} value={m}>{m}</option>; })}
-                  </select>
-                </Field>
-                <Field label="Technicien (visite)"><input value={chantier.technicien} onChange={e => setChantier({ ...chantier, technicien: e.target.value })} /></Field>
-                {pm.nom && (pm.tel || pm.email) && (
-                  <div style={{ fontSize: 12, color: MUTED, gridColumn: "1 / -1" }}>{[pm.tel, pm.email].filter(Boolean).join(" · ")}</div>
-                )}
-              </div>
-            </Card>
-            <Card title="Modules concernés par ce chantier">
-              <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, cursor: "pointer" }}>
-                <input type="checkbox" checked={modules.pac} onChange={e => setModules({ ...modules, pac: e.target.checked })} />
-                <span style={{ fontWeight: 400 }}>Pompe à chaleur air/air</span>
-              </label>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-                <input type="checkbox" checked={modules.boiler} onChange={e => setModules({ ...modules, boiler: e.target.checked })} />
-                <span style={{ fontWeight: 400 }}>Boiler thermodynamique</span>
-              </label>
-            </Card>
-            <Card title="Commentaires généraux">
-              <textarea rows="3" value={comments} onChange={e => setComments(e.target.value)} placeholder="Contexte général, demandes particulières du client, visite technique complémentaire nécessaire..." />
-            </Card>
-          </div>
-        )}
-
-        {tab === "pac" && modules.pac && <PacTab pac={pac} setPac={setPac} />}
-        {tab === "pac" && !modules.pac && <Alert type="warn">Le module "Pompe à chaleur" est désactivé pour ce chantier (voir onglet Chantier).</Alert>}
-
-        {tab === "elec" && <ElecTab elec={elec} setElec={setElec} totalKwChaud={totalKwChaud} boilerActive={modules.boiler} />}
-
-        {tab === "boiler" && modules.boiler && <BoilerTab boiler={boiler} setBoiler={setBoiler} />}
-        {tab === "boiler" && !modules.boiler && <Alert type="warn">Le module "Boiler thermodynamique" est désactivé pour ce chantier (voir onglet Chantier).</Alert>}
-
-        {tab === "prix" && <PriceTab data={data} pricing={pricing} setPricing={setPricing} />}
-        {tab === "rapport" && <ReportTab data={data} />}
-        {tab === "devis" && <DevisTab data={data} pricing={pricing} setPricing={setPricing} />}
-      </div>
-
-      <div className="no-print" style={{ textAlign: "center", fontSize: 11, color: MUTED, padding: "0 16px 30px" }}>
-        {wgeRef ? ("Enregistrement automatique dans le dossier " + wgeRef + ", photos comprises.") : "Astuce : ouvrez cette page avec ?ref=Sxxxxx pour enregistrer automatiquement le devis."}
-      </div>
+      </nav>
+      <ToastHost />
     </div>
   );
 }
