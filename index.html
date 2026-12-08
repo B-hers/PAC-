@@ -782,7 +782,17 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
     @bottom-left { content: "We Green Energy \00B7  www.we-green.be"; font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; }
     @bottom-right { content: counter(page) " / " counter(pages); font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; } }
   @page wgoffre:first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  @page wgoffreidf { size: A4 portrait; margin: 13mm 14mm 14mm;
+    @bottom-left { content: "We Green Energy Solutions SAS \00B7  info-idf@we-green.fr"; font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; } }
+  @page wgoffreidf:first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  @page wgoffrebdx { size: A4 portrait; margin: 13mm 14mm 14mm;
+    @bottom-left { content: "We Green Bordeaux \00B7  info-bordeaux@we-green.fr"; font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: Roboto, sans-serif; font-size: 8pt; color: #5c5d60; } }
+  @page wgoffrebdx:first { @bottom-left { content: none; } @bottom-right { content: none; } }
   .wg-doc { page: wgoffre; max-width: none; }
+  .wg-doc.ent-wgies { page: wgoffreidf; }
+  .wg-doc.ent-wgbdx { page: wgoffrebdx; }
   body:has(.wg-doc) .app-content { padding: 0 !important; }
   .wg-cover { min-height: 264mm; break-after: page; page-break-after: always; }
   .wg-cover-foot { margin-top: auto; }
@@ -3272,6 +3282,9 @@ const DEVIS_I18N = {
     NL: price => `De totale kostprijs van het project, inclusief levering van het materiaal, aansluitmateriaal, arbeid en inbedrijfstelling, bedraagt ${price} € (excl. btw).`,
     EN: price => `The total project cost, including material supply, connection material, labour and commissioning, amounts to €${price} (excl. VAT).`,
   },
+  // Sociétés françaises (We Green Energy Solutions, We Green Bordeaux) : n° SIRET et TVA intracommunautaire.
+  siret: { FR: "N° Siret", NL: "Siret-nr.", EN: "Siret no." },
+  vatIntra: { FR: "TVA intra", NL: "Intracom. btw-nr.", EN: "Intra-EU VAT" },
 };
 
 function T(lang, key, ...args) {
@@ -3299,6 +3312,22 @@ function DevisPill({ children }) {
   return <span style={{ display: "inline-block", background: DEVIS_GREEN, color: WHITE, fontSize: 10.5, fontWeight: 700, padding: "3px 9px", borderRadius: 12, marginRight: 5, marginBottom: 5 }}>{children}</span>;
 }
 
+/* ============================== SOCIÉTÉ ÉMETTRICE DE L'OFFRE ============================== */
+// Société d'après le format du n° de bon de commande Odoo (même règle que le briefing de chantier) :
+// WG-IDF-S… = We Green Energy Solutions SAS (Île-de-France), WG-BDX-S… = We Green Bordeaux, sinon We Green Energy (Belgique).
+const WGE_SOCIETES = {
+  wge: { nom: "We Green Energy", adresse: ["Avenue Louise 231", "1050 Ixelles"], email: "invoice@we-green.be", tva: "BE0719 954 388", siret: "", web: "www.we-green.be", pays: "BE" },
+  wgies: { nom: "We Green Energy Solutions SAS", adresse: ["2 Rue François Dezort", "78490 Méré"], email: "info-idf@we-green.fr", tva: "FR68918591603", siret: "91859160300017", web: "", pays: "FR" },
+  wgbdx: { nom: "We Green Bordeaux", adresse: ["13 Avenue de la Grande Semaine", "33700 Mérignac"], email: "info-bordeaux@we-green.fr", tva: "FR53939675906", siret: "939675906", web: "", pays: "FR" },
+};
+function wgeSocieteKey(ref) {
+  const r = String(ref || "").trim().toUpperCase();
+  if (r.indexOf("WG-IDF-") === 0) return "wgies";
+  if (r.indexOf("WG-BDX-") === 0) return "wgbdx";
+  return "wge";
+}
+function wgeSociete(ref) { return WGE_SOCIETES[wgeSocieteKey(ref)]; }
+
 // Offre d'origine, conservée telle quelle pour les dossiers existants (seul l'en-tête écran passe dans DevisTab).
 function DevisTabLegacy({ data, pricing, setPricing }) {
   const bd = computeDevisBreakdown(data, pricing);
@@ -3314,6 +3343,7 @@ function DevisTabLegacy({ data, pricing, setPricing }) {
   const tubagePrixVenteParM = Math.round(DEFAULT_TUBAGE_PAR_M * (bd.multiplicateur || 1));
   const today = new Date().toLocaleDateString(DEVIS_LOCALE[lang] || "fr-BE");
   const t = (key, ...args) => T(lang, key, ...args);
+  const soc = wgeSociete(wgeGetRef());
 
   const outdoorLines = data.pac.outdoorUnits.map((u, i) => {
     const line = bd.lines.find(l => l.key === `ue-${u.id}`);
@@ -3352,9 +3382,10 @@ function DevisTabLegacy({ data, pricing, setPricing }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <img src={WGE_LOGO_LEGACY} style={{ height: 30 }} />
             <div style={{ textAlign: "right", background: BG, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "7px 12px", fontSize: 10.5, color: MUTED, minWidth: 220 }}>
-              <div style={{ fontWeight: 700, color: TEXT }}>We Green Energy</div>
-              <div>Avenue Louise 231, 1050 Ixelles</div>
-              <div>invoice@we-green.be · {t("vat")} BE0719 954 388</div>
+              <div style={{ fontWeight: 700, color: TEXT }}>{soc.nom}</div>
+              <div>{soc.adresse.join(", ")}</div>
+              <div>{soc.email} · {soc.pays === "FR" ? t("vatIntra") : t("vat")} {soc.tva}</div>
+              {soc.siret && <div>{t("siret")} {soc.siret}</div>}
             </div>
           </div>
 
@@ -3365,7 +3396,7 @@ function DevisTabLegacy({ data, pricing, setPricing }) {
             </DevisCard>
             <DevisCard label={t("labelProjectManager")}>
               <div>{data.chantier.technicien || t("toBeCompleted")}</div>
-              <div style={{ fontSize: 11, fontWeight: 400, color: MUTED, marginTop: 2 }}>We Green Energy</div>
+              <div style={{ fontSize: 11, fontWeight: 400, color: MUTED, marginTop: 2 }}>{soc.nom}</div>
               {pm && <div style={{ fontSize: 10.5, fontWeight: 400, color: MUTED, marginTop: 2 }}>{[pm.email, pm.tel].filter(Boolean).join(" · ")}</div>}
             </DevisCard>
           </div>
@@ -3639,7 +3670,10 @@ function DevisTabV1({ data, pricing, setPricing }) {
 
   let secN = 0;
   const contactName = data.chantier.technicien || "";
-  const company = ["We Green Energy", "Avenue Louise 231, 1050 Ixelles", "invoice@we-green.be", t("vat") + " BE0719 954 388", "www.we-green.be"];
+  // Coordonnées de la société qui émet l'offre (Belgique, Île-de-France ou Bordeaux), d'après le n° de bon de commande.
+  const socKey = wgeSocieteKey(ref);
+  const soc = WGE_SOCIETES[socKey];
+  const company = [soc.nom, soc.adresse.join(", "), soc.email, soc.siret ? t("siret") + " " + soc.siret : "", (soc.pays === "FR" ? t("vatIntra") : t("vat")) + " " + soc.tva, soc.web].filter(Boolean);
   const nrow = (k) => outdoorLines.length + indoorAssign.length + innovaRooms.length + k;
 
   return (
@@ -3649,7 +3683,7 @@ function DevisTabV1({ data, pricing, setPricing }) {
       )}
 
       <div className="print-doc">
-        <div className="wg-doc" lang={lang === "NL" ? "nl" : lang === "EN" ? "en" : "fr"}>
+        <div className={"wg-doc ent-" + socKey} lang={lang === "NL" ? "nl" : lang === "EN" ? "en" : "fr"}>
 
           {/* ---------- Couverture ---------- */}
           <div className="wg-cover">
@@ -3698,7 +3732,7 @@ function DevisTabV1({ data, pricing, setPricing }) {
               <div>
                 <div className="wg-lbl">{t("yourContact")}</div>
                 <div className="wg-name">{contactName || t("toBeCompleted")}</div>
-                <div className="wg-muted">{t("labelProjectManager")} · We Green Energy</div>
+                <div className="wg-muted">{t("labelProjectManager")} · {soc.nom}</div>
                 {pm && <div className="wg-muted">{[pm.tel, pm.email].filter(Boolean).join(" · ")}</div>}
               </div>
             </div>
@@ -3911,7 +3945,7 @@ function DevisTabV1({ data, pricing, setPricing }) {
                 <div className="wg-sign-l"><span>{t("clientSignatureLabel")}</span><span>{t("labelDate")} :</span></div>
               </div>
               <div className="wg-sign-box">
-                <div className="wg-sign-who">We Green Energy</div>
+                <div className="wg-sign-who">{soc.nom}</div>
                 <div className="wg-sign-txt">{t("weGreenProposalText")}</div>
                 <div className="wg-sign-line" />
                 <div className="wg-sign-l"><span>{t("weGreenSignatureLabel", data.chantier.technicien)}</span><span>{t("labelDate")} :</span></div>
