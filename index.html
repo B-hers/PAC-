@@ -3315,10 +3315,11 @@ function DevisPill({ children }) {
 /* ============================== SOCIÉTÉ ÉMETTRICE DE L'OFFRE ============================== */
 // Société d'après le format du n° de bon de commande Odoo (même règle que le briefing de chantier) :
 // WG-IDF-S… = We Green Energy Solutions SAS (Île-de-France), WG-BDX-S… = We Green Bordeaux, sinon We Green Energy (Belgique).
+// info : adresse affichée sur l'offre V1 quand aucun Project Manager n'est sélectionné (sinon, l'e-mail du PM).
 const WGE_SOCIETES = {
-  wge: { nom: "We Green Energy", adresse: ["Avenue Louise 231", "1050 Ixelles"], email: "invoice@we-green.be", tva: "BE0719 954 388", siret: "", web: "www.we-green.be", pays: "BE" },
-  wgies: { nom: "We Green Energy Solutions SAS", adresse: ["2 Rue François Dezort", "78490 Méré"], email: "info-idf@we-green.fr", tva: "FR68918591603", siret: "91859160300017", web: "", pays: "FR" },
-  wgbdx: { nom: "We Green Bordeaux", adresse: ["13 Avenue de la Grande Semaine", "33700 Mérignac"], email: "info-bordeaux@we-green.fr", tva: "FR53939675906", siret: "939675906", web: "", pays: "FR" },
+  wge: { nom: "We Green Energy", adresse: ["Avenue Louise 231", "1050 Ixelles"], info: "info@we-green.be", email: "invoice@we-green.be", tva: "BE0719 954 388", siret: "", web: "www.we-green.be", pays: "BE" },
+  wgies: { nom: "We Green Energy Solutions SAS", adresse: ["2 Rue François Dezort", "78490 Méré"], info: "info-idf@we-green.fr", email: "info-idf@we-green.fr", tva: "FR68918591603", siret: "91859160300017", web: "", pays: "FR" },
+  wgbdx: { nom: "We Green Bordeaux", adresse: ["13 Avenue de la Grande Semaine", "33700 Mérignac"], info: "info-bordeaux@we-green.fr", email: "info-bordeaux@we-green.fr", tva: "FR53939675906", siret: "939675906", web: "", pays: "FR" },
 };
 function wgeSocieteKey(ref) {
   const r = String(ref || "").trim().toUpperCase();
@@ -3673,7 +3674,9 @@ function DevisTabV1({ data, pricing, setPricing }) {
   // Coordonnées de la société qui émet l'offre (Belgique, Île-de-France ou Bordeaux), d'après le n° de bon de commande.
   const socKey = wgeSocieteKey(ref);
   const soc = WGE_SOCIETES[socKey];
-  const company = [soc.nom, soc.adresse.join(", "), soc.email, soc.siret ? t("siret") + " " + soc.siret : "", (soc.pays === "FR" ? t("vatIntra") : t("vat")) + " " + soc.tva, soc.web].filter(Boolean);
+  // E-mail de contact : celui du Project Manager sélectionné, à défaut l'adresse info de la société.
+  const contactEmail = (data.pm && data.pm.email) || soc.info;
+  const company = [soc.nom, soc.adresse.join(", "), contactEmail, soc.siret ? t("siret") + " " + soc.siret : "", (soc.pays === "FR" ? t("vatIntra") : t("vat")) + " " + soc.tva, soc.web].filter(Boolean);
   const nrow = (k) => outdoorLines.length + indoorAssign.length + innovaRooms.length + k;
 
   return (
