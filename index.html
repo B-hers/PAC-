@@ -524,7 +524,9 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
 .empty-title { font-family: var(--font-head); font-weight: 700; color: var(--ink); margin-bottom: 2px; font-size: 14.5px; }
 
 /* ---------- Photos ---------- */
-.pp { margin-bottom: 14px; }
+.pp { margin-bottom: 14px; border-radius: 12px; outline: none; }
+/* Zone photos active (après un clic) : prête à recevoir un collage Ctrl+V / Cmd+V. */
+.pp:focus .pp-grid { outline: 2px dashed var(--lime); outline-offset: 4px; }
 .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; border-radius: 12px; }
 .pp.drag .pp-grid { outline: 2px dashed var(--accent); outline-offset: 4px; }
 .pp-thumb { position: relative; min-width: 0; }
@@ -1731,134 +1733,378 @@ function ListItem({ id, num, title, summary, open, onToggle, footer, children })
   );
 }
 
-/* ============================== ANNOTATION (dessin libre sur photo) ============================== */
+/* ============================== ANNOTATION (même éditeur que le briefing de chantier) ============================== */
+// Repris du briefing de chantier : outils Libre, Droit, Rect, Texte, Gomme, 7 couleurs, 3 épaisseurs, annuler, zoom
+// (boutons et pincement). Légende adaptée à la PAC. À l'enregistrement, dessins et textes sont intégrés à la photo
+// (même champ url qu'avant : les données des dossiers ne changent pas).
+var ANNOT_GREEN = "#1B6B3A";
 function AnnotationModal({ photo, onSave, onClose }) {
-  const canvasRef = useRef(null);
-  const [strokes, setStrokes] = useState(photo.strokes || []);
-  const [color, setColor] = useState("#e74c3c");
-  const [thickness, setThickness] = useState(5);
-  const [drawing, setDrawing] = useState(false);
-  const [textMode, setTextMode] = useState(false);
-  const [viewH, setViewH] = useState(400);
-  const imgRef = useRef(null);
-  const dims = useRef({ w: 600, h: 400 });
+  var imageUrl = photo && photo.url;
+  var initialTextObjects = [];
+  var canvasRef = useRef();
+  var containerRef = useRef();
+  var textInputRef = useRef();
+  var [tool, setTool] = useState("free");
+  var [color, setColor] = useState("#e74c3c");
+  var [thickness, setThickness] = useState(8);
+  var [fontSize, setFontSize] = useState(68);
+  var [history, setHistory] = useState([]);
+  var [textInput, setTextInput] = useState(null); // {x,y,screenX,screenY}
+  var [textObjects, setTextObjects] = useState(function() { return Array.isArray(initialTextObjects) ? initialTextObjects : []; }); // floating text layer, baked on save
+  var [draggingTextId, setDraggingTextId] = useState(null);
+  var [trashHover, setTrashHover] = useState(false);
+  var textDragStartObj = useRef(null);
+  var drawing = useRef(false);
+  var startPos = useRef({ x: 0, y: 0 });
+  var snapshot = useRef(null);
+  var zoom = useRef(1);
+  var lastPinchDist = useRef(null);
+  var isPinching = useRef(false);
+  var [zoomLevel, setZoomLevel] = useState(1);
 
-  React.useEffect(() => {
-    // Photo déjà envoyée sur le stockage (adresse https) : chargement en mode CORS, sinon la toile est
-    // "protégée" par le navigateur et l'enregistrement de l'annotation échoue. Repli sans CORS si refus.
-    const remote = /^https?:/i.test(photo.url || "");
-    const load = (useCors) => {
-      const img = new Image();
-      if (useCors) img.crossOrigin = "anonymous";
-      img.onload = () => {
-        const maxW = Math.min(760, window.innerWidth - 40);
-        const scale = Math.min(1, maxW / img.width);
-        dims.current = { w: img.width * scale, h: img.height * scale };
-        imgRef.current = img;
-        redraw();
+  var COLORS = ["#e74c3c","#f39c12","#27ae60","#2980b9","#9b59b6","#ffffff","#1a1a1a"];
+  var TOOLS = [["free","✏️ Libre"],["line","📏 Droit"],["rect","▭ Rect"],["text","🔤 Texte"],["eraser","🧹 Gomme"]];
+
+  // cssScale: display scale (1 = fit screen, 2 = 200%, etc.)
+  var [cssScale, setCssScale] = useState(1);
+  var initScale = useRef(1); // natural fit-screen scale (px/px)
+
+  useEffect(function() {
+    var canvas = canvasRef.current;
+    if (!canvas) return;
+
+    // Convert URL to base64 data URL to avoid canvas cross-origin taint
+    // (Supabase Storage URLs are cross-origin → getImageData() would be blocked)
+    function toDataUrl(url) {
+      if (!url || url.startsWith("data:")) return Promise.resolve(url);
+      return fetch(url)
+        .then(function(r) { return r.blob(); })
+        .then(function(blob) {
+          return new Promise(function(resolve) {
+            var reader = new FileReader();
+            reader.onload = function(e) { resolve(e.target.result); };
+            reader.onerror = function() { resolve(url); }; // fallback
+            reader.readAsDataURL(blob);
+          });
+        })
+        .catch(function() { return url; }); // fallback
+    }
+
+    toDataUrl(imageUrl).then(function(src) {
+      var img = new Image();
+      img.onload = function() {
+        // Canvas at FULL image resolution · CSS handles display scaling
+        canvas.width = img.width;
+        canvas.height = img.height;
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, img.width, img.height);
+        setHistory([ctx.getImageData(0, 0, canvas.width, canvas.height)]);
+        // Compute natural fit-screen CSS width (px)
+        var maxW = window.innerWidth * 0.98;
+        var maxH = window.innerHeight * 0.72;
+        var scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        initScale.current = scale;
+        zoom.current = 1;
+        setCssScale(1);
+        setZoomLevel(100);
+        canvas.style.width = Math.round(img.width * scale) + "px";
+        canvas.style.height = "auto";
       };
-      img.onerror = () => { if (useCors) load(false); };
-      img.src = useCors ? photo.url + (photo.url.indexOf("?") === -1 ? "?" : "&") + "annot=1" : photo.url;
-    };
-    load(remote);
-    // Hauteur d'affichage disponible (la toile garde sa résolution, seul l'affichage est réduit).
-    const fit = () => setViewH(Math.max(200, window.innerHeight - (window.innerWidth <= 640 ? 210 : 250)));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+      // Photo restée en ligne (conversion impossible) : chargement en mode CORS pour pouvoir enregistrer l'annotation.
+      if (src && src.indexOf("data:") !== 0) img.crossOrigin = "anonymous";
+      img.onerror = function() { wgeToast("Impossible de charger cette photo pour l'annoter."); };
+      img.src = src;
+    });
   }, []);
 
-  function redraw() {
-    const canvas = canvasRef.current;
-    if (!canvas || !imgRef.current) return;
-    canvas.width = dims.current.w;
-    canvas.height = dims.current.h;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-    strokes.forEach(s => {
-      if (s.type === "text") {
-        ctx.fillStyle = s.color;
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText(s.text, s.x, s.y);
-      } else {
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.thickness;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        s.points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-        ctx.stroke();
-      }
-    });
+  function applyZoom(factor) {
+    var canvas = canvasRef.current;
+    if (!canvas) return;
+    var newZoom = Math.min(Math.max(zoom.current * factor, 0.5), 6);
+    zoom.current = newZoom;
+    setZoomLevel(Math.round(newZoom * 100));
+    var img = canvas; // use canvas natural dims
+    canvas.style.width = Math.round(canvas.width * initScale.current * newZoom) + "px";
+    canvas.style.height = "auto";
   }
-  React.useEffect(redraw, [strokes]);
 
-  // Coordonnées dans le repère de la toile (corrige le décalage quand la toile est affichée réduite).
+  // Focus text input when it appears
+  useEffect(function() {
+    if (textInput && textInputRef.current) textInputRef.current.focus();
+  }, [textInput]);
+
   function getPos(e) {
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const p = e.touches ? e.touches[0] : e;
-    const sx = rect.width ? canvas.width / rect.width : 1;
-    const sy = rect.height ? canvas.height / rect.height : 1;
-    return { x: (p.clientX - rect.left) * sx, y: (p.clientY - rect.top) * sy };
+    var canvas = canvasRef.current;
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var scaleY = canvas.height / rect.height;
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY, screenX: clientX - rect.left, screenY: clientY - rect.top };
   }
-  function onDown(e) {
+
+  function commitText(txt) {
+    if (!txt || !txt.trim() || !textInput) { setTextInput(null); return; }
+    setTextObjects(function(prev) {
+      return prev.concat([{
+        id: Date.now() + Math.random(),
+        x: textInput.x, y: textInput.y,
+        text: txt.trim(), color: color, fontSize: fontSize
+      }]);
+    });
+    setTextInput(null);
+  }
+
+  function onStart(e) {
     e.preventDefault();
-    const pos = getPos(e);
-    if (textMode) {
-      const txt = window.prompt("Texte de l'annotation :", "");
-      if (txt) setStrokes(s => [...s, { type: "text", text: txt, x: pos.x, y: pos.y, color }]);
-      setTextMode(false);
+    if (e.touches && e.touches.length === 2) { isPinching.current = true; return; }
+    if (isPinching.current) return;
+    if (tool === "text") {
+      var pos = getPos(e);
+      setTextInput({ x: pos.x, y: pos.y, screenX: pos.screenX, screenY: pos.screenY - fontSize });
       return;
     }
-    setDrawing(true);
-    setStrokes(s => [...s, { type: "stroke", color, thickness, points: [pos] }]);
+    var canvas = canvasRef.current;
+    var ctx = canvas.getContext("2d");
+    var pos = getPos(e);
+    drawing.current = true;
+    startPos.current = pos;
+    snapshot.current = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
   }
+
   function onMove(e) {
-    if (!drawing) return;
     e.preventDefault();
-    const pos = getPos(e);
-    setStrokes(s => {
-      const copy = s.slice();
-      const last = copy[copy.length - 1];
-      last.points = [...last.points, pos];
-      return copy;
-    });
+    if (e.touches && e.touches.length === 2) {
+      isPinching.current = true; drawing.current = false;
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if (lastPinchDist.current !== null) {
+        var delta = dist / lastPinchDist.current;
+        var newZoom = Math.min(Math.max(zoom.current * delta, 0.5), 6);
+        zoom.current = newZoom;
+        setZoomLevel(Math.round(newZoom * 100));
+        if (canvasRef.current) {
+          canvasRef.current.style.width = Math.round(canvasRef.current.width * initScale.current * newZoom) + "px";
+          canvasRef.current.style.height = "auto";
+        }
+      }
+      lastPinchDist.current = dist; return;
+    }
+    lastPinchDist.current = null;
+    if (!drawing.current) return;
+    var canvas = canvasRef.current; var ctx = canvas.getContext("2d"); var pos = getPos(e);
+    ctx.lineWidth = tool === "eraser" ? thickness * 6 : thickness;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, thickness * 4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    } else if (tool === "free") {
+      ctx.strokeStyle = color; ctx.globalCompositeOperation = "source-over";
+      ctx.lineTo(pos.x, pos.y); ctx.stroke();
+    } else if (tool === "line") {
+      ctx.strokeStyle = color; ctx.putImageData(snapshot.current, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.beginPath(); ctx.moveTo(startPos.current.x, startPos.current.y); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+    } else if (tool === "rect") {
+      ctx.strokeStyle = color; ctx.putImageData(snapshot.current, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      var rx = startPos.current.x, ry = startPos.current.y, rw = pos.x - rx, rh = pos.y - ry;
+      ctx.strokeRect(rx, ry, rw, rh);
+    }
   }
-  function onUp() { setDrawing(false); }
+
+  function onEnd(e) {
+    if (e.touches && e.touches.length < 2) { isPinching.current = false; lastPinchDist.current = null; }
+    if (!drawing.current) return;
+    drawing.current = false;
+    var canvas = canvasRef.current; var ctx = canvas.getContext("2d");
+    setHistory(function(prev) { var next = prev.concat([ctx.getImageData(0, 0, canvas.width, canvas.height)]); return next.length > 15 ? [next[0]].concat(next.slice(-14)) : next; });
+  }
+
+  function undo() {
+    if (textObjects.length > 0) {
+      setTextObjects(function(prev) { return prev.slice(0, -1); });
+      return;
+    }
+    if (history.length <= 1) return;
+    var newHist = history.slice(0, -1); setHistory(newHist);
+    var canvas = canvasRef.current; var ctx = canvas.getContext("2d");
+    ctx.putImageData(newHist[newHist.length - 1], 0, 0);
+  }
+
+  function save() {
+    var canvas = canvasRef.current;
+    // Outil PAC : seule l'image finale est gardée (dessins et textes intégrés à la photo).
+    // url = fully baked (drawings + text) for display/PDF
+    var out = document.createElement("canvas"); out.width = canvas.width; out.height = canvas.height;
+    var ctx2 = out.getContext("2d"); ctx2.fillStyle = "#fff"; ctx2.fillRect(0, 0, out.width, out.height); ctx2.drawImage(canvas, 0, 0);
+    textObjects.forEach(function(obj) {
+      ctx2.font = "bold " + obj.fontSize + "px Arial, sans-serif";
+      ctx2.fillStyle = obj.color;
+      ctx2.strokeStyle = (obj.color === "#ffffff" || obj.color === "#f39c12") ? "#333" : "rgba(0,0,0,0.4)";
+      ctx2.lineWidth = Math.max(1, obj.fontSize / 14);
+      ctx2.strokeText(obj.text, obj.x, obj.y + obj.fontSize);
+      ctx2.fillText(obj.text, obj.x, obj.y + obj.fontSize);
+    });
+    var finalUrl = null;
+    try { finalUrl = out.toDataURL("image/jpeg", 0.85); } catch (err) { finalUrl = null; }
+    if (!finalUrl) { wgeToast("Annotation impossible sur cette photo. Ajoutez-la à nouveau depuis la galerie."); return; }
+    onSave(finalUrl, null, textObjects);
+  }
 
   return (
-    <div className="sheet-overlay no-print" role="dialog" aria-modal="true" aria-label="Annoter la photo">
-      <div className="sheet wide">
-        <div className="sheet-head">
-          <div className="sheet-title">Annoter la photo</div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer"><Icon name="x" /></button>
-        </div>
-        <div className="sheet-tools">
-          {["#e74c3c", "#2980b9", "#f39c12", "#111111", "#27ae60"].map(c => (
-            <button type="button" key={c} className={"swatch" + (color === c ? " on" : "")} onClick={() => setColor(c)} style={{ background: c }} aria-label="Couleur" />
-          ))}
-          <input type="range" min="2" max="14" value={thickness} onChange={e => setThickness(+e.target.value)} style={{ width: 90, padding: 0, border: "none", boxShadow: "none" }} aria-label="Épaisseur du trait" />
-          <button type="button" className={"chip" + (textMode ? " on" : "")} onClick={() => setTextMode(t => !t)}><Icon name="type" size={15} />Texte</button>
-          <button type="button" className="chip" onClick={() => setStrokes(s => s.slice(0, -1))}><Icon name="undo" size={15} />Dernier trait</button>
-          <button type="button" className="chip" onClick={() => setStrokes([])}><Icon name="trash" size={15} />Tout effacer</button>
-        </div>
-        <div className="sheet-body">
-          <canvas
-            ref={canvasRef}
-            style={{ display: "block", maxWidth: "100%", maxHeight: viewH, width: "auto", height: "auto", touchAction: "none", borderRadius: 8, cursor: textMode ? "text" : "crosshair", background: "#fff" }}
-            onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
-            onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp}
-          />
-        </div>
-        <div className="sheet-foot">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="button" className="btn btn-primary" onClick={() => {
-            let url = null;
-            try { url = canvasRef.current.toDataURL("image/jpeg", 0.85); } catch (e) { url = null; }
-            if (url) onSave(url, strokes);
-            else wgeToast("Annotation impossible sur cette photo. Ajoutez-la à nouveau depuis la galerie.");
-          }}><Icon name="check" size={16} />Enregistrer</button>
+    <div className="annot-modal no-print" role="dialog" aria-label="Annoter la photo" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.95)", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", overflow: "hidden", touchAction: "none" }}>
+      {/* Toolbar */}
+      <div style={{ display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap", justifyContent: "center", padding: "8px 10px", background: "#1a1a1a", width: "100%", boxSizing: "border-box" }}>
+        {TOOLS.map(function(t) { return (
+          <button key={t[0]} onClick={function() { setTool(t[0]); setTextInput(null); }}
+            style={{ padding: "6px 11px", borderRadius: 7, border: "none", background: tool === t[0] ? ANNOT_GREEN : "#333", color: "#fff", fontSize: 12, cursor: "pointer", fontWeight: tool === t[0] ? 700 : 400 }}>
+            {t[1]}
+          </button>
+        ); })}
+        <div style={{ width: 1, height: 26, background: "#444" }} />
+        {/* Colors */}
+        {COLORS.map(function(col) { return (
+          <div key={col} onClick={function() { setColor(col); if (tool === "eraser") setTool("free"); }}
+            style={{ width: 24, height: 24, borderRadius: "50%", background: col, border: color === col && tool !== "eraser" ? "3px solid #fff" : "2px solid #555", cursor: "pointer", flexShrink: 0 }} />
+        ); })}
+        <div style={{ width: 1, height: 26, background: "#444" }} />
+        {/* Thickness dots */}
+        {[4, 8, 16].map(function(t) { return (
+          <div key={t} onClick={function() { setThickness(t); }}
+            style={{ width: t*2+8, height: t*2+8, minWidth: 10, minHeight: 10, borderRadius: "50%", background: thickness === t ? "#fff" : "#555", cursor: "pointer", flexShrink: 0 }} />
+        ); })}
+        {/* Font size (text tool) */}
+        {tool === "text" && <>
+          <div style={{ width: 1, height: 26, background: "#444" }} />
+          <span style={{ color: "#aaa", fontSize: 11 }}>Taille :</span>
+          {[32, 48, 56, 68, 80, 96].map(function(s) { return (
+            <button key={s} onClick={function() { setFontSize(s); }}
+              style={{ padding: "4px 8px", borderRadius: 6, border: "none", background: fontSize === s ? ANNOT_GREEN : "#333", color: "#fff", fontSize: 11, cursor: "pointer", fontWeight: fontSize === s ? 700 : 400 }}>
+              {s}
+            </button>
+          ); })}
+        </>}
+        <div style={{ width: 1, height: 26, background: "#444" }} />
+        <button onClick={undo} style={{ padding: "6px 10px", borderRadius: 7, border: "none", background: "#333", color: "#fff", fontSize: 13, cursor: "pointer" }}>↩</button>
+        <div style={{ width: 1, height: 26, background: "#444" }} />
+        <button onClick={function(){ applyZoom(1.3); }} title="Zoom +" style={{ padding: "6px 10px", borderRadius: 7, border: "none", background: "#333", color: "#fff", fontSize: 13, cursor: "pointer" }}>🔍+</button>
+        <span style={{ color: "#aaa", fontSize: 11, minWidth: 34, textAlign: "center" }}>{zoomLevel}%</span>
+        <button onClick={function(){ applyZoom(1/1.3); }} title="Zoom −" style={{ padding: "6px 10px", borderRadius: 7, border: "none", background: "#333", color: "#fff", fontSize: 13, cursor: "pointer" }}>🔍−</button>
+        <div style={{ width: 1, height: 26, background: "#444" }} />
+        <button onClick={save} style={{ padding: "6px 14px", borderRadius: 7, border: "none", background: ANNOT_GREEN, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✓ Sauver</button>
+        <button onClick={onClose} style={{ padding: "6px 10px", borderRadius: 7, border: "none", background: "#555", color: "#fff", fontSize: 13, cursor: "pointer" }}>✕</button>
+      </div>
+      {/* Legend + trash zone */}
+      <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "4px 10px", background: "#111", fontSize: 11, color: "#aaa", flexWrap: "wrap", justifyContent: "center", width: "100%", boxSizing: "border-box" }}>
+        {[["#e74c3c","PAC intérieure"],["#27ae60","PAC extérieure"],["#2980b9","Tuyaux frigorifiques"],["#f39c12","Câblage électrique"]].map(function(item) { return (
+          <span key={item[0]} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: item[0], display: "inline-block" }} />{item[1]}
+          </span>
+        ); })}
+        <span style={{ color: "#666" }}>· Pincer pour zoomer</span>
+        {textObjects.length > 0 && <span style={{ color: "#f39c12", fontSize: 10 }}>🔤 {textObjects.length} texte(s), déplaçables jusqu'à l'enregistrement</span>}
+        {zoomLevel !== 100 && <button onClick={function(){ zoom.current=1; setZoomLevel(100); if(canvasRef.current){ canvasRef.current.style.width=Math.round(canvasRef.current.width*initScale.current)+"px"; canvasRef.current.style.height="auto"; } }} style={{ padding: "2px 8px", borderRadius: 5, border: "none", background: "#555", color: "#fff", fontSize: 11, cursor: "pointer" }}>🔍 {zoomLevel}% ✕</button>}
+        {/* Trash drop zone · active when dragging a text object */}
+        {draggingTextId && (
+          <div
+            onMouseEnter={function() { setTrashHover(true); }}
+            onMouseLeave={function() { setTrashHover(false); }}
+            onMouseUp={function() { setTextObjects(function(prev){ return prev.filter(function(o){ return o.id !== draggingTextId; }); }); setDraggingTextId(null); textDragStartObj.current = null; setTrashHover(false); }}
+            onTouchEnd={function() { setTextObjects(function(prev){ return prev.filter(function(o){ return o.id !== draggingTextId; }); }); setDraggingTextId(null); textDragStartObj.current = null; setTrashHover(false); }}
+            style={{ display: "flex", alignItems: "center", gap: 5, padding: "4px 14px", borderRadius: 7,
+              background: trashHover ? "#c0392b" : "rgba(192,57,43,0.25)",
+              border: "1.5px dashed " + (trashHover ? "#fff" : "#e74c3c"),
+              color: trashHover ? "#fff" : "#e74c3c", fontSize: 13, fontWeight: 700,
+              cursor: "pointer", transition: "all 0.1s", userSelect: "none" }}>
+            🗑️ {trashHover ? "Relâcher pour supprimer" : "Déposer ici pour supprimer"}
+          </div>
+        )}
+      </div>
+      {/* Canvas area */}
+      <div style={{ flex: 1, overflow: "auto", display: "flex", alignItems: "flex-start", justifyContent: "center", width: "100%", position: "relative", minHeight: 0 }}>
+        <div ref={containerRef} style={{ position: "relative", display: "inline-block" }}>
+          <canvas ref={canvasRef}
+            onMouseDown={onStart} onMouseMove={onMove} onMouseUp={onEnd} onMouseLeave={onEnd}
+            onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd}
+            style={{ cursor: tool === "eraser" ? "cell" : tool === "text" ? "text" : "crosshair", borderRadius: 6, touchAction: "none", display: "block", height: "auto" }} />
+
+          {/* ── Floating text objects · draggable in text tool mode ── */}
+          {textObjects.map(function(obj) {
+            var ds = initScale.current * zoom.current;
+            var displayFont = Math.round(obj.fontSize * ds);
+            var isActive = tool === "text";
+            return (
+              <div key={obj.id}
+                onMouseDown={function(e) {
+                  if (!isActive) return;
+                  e.preventDefault(); e.stopPropagation();
+                  textDragStartObj.current = { id: obj.id, mx: e.clientX, my: e.clientY, ox: obj.x, oy: obj.y };
+                  setDraggingTextId(obj.id);
+                  function onMv(ev) {
+                    if (!textDragStartObj.current) return;
+                    var d = initScale.current * zoom.current;
+                    var dx = (ev.clientX - textDragStartObj.current.mx) / d;
+                    var dy = (ev.clientY - textDragStartObj.current.my) / d;
+                    setTextObjects(function(prev) { return prev.map(function(o) { return o.id === obj.id ? Object.assign({}, o, { x: textDragStartObj.current.ox + dx, y: textDragStartObj.current.oy + dy }) : o; }); });
+                  }
+                  function onUp() { setDraggingTextId(null); textDragStartObj.current = null; setTrashHover(false); window.removeEventListener("mousemove", onMv); window.removeEventListener("mouseup", onUp); }
+                  window.addEventListener("mousemove", onMv); window.addEventListener("mouseup", onUp);
+                }}
+                onTouchStart={function(e) {
+                  if (!isActive) return;
+                  e.preventDefault(); e.stopPropagation();
+                  var t0 = e.touches[0];
+                  textDragStartObj.current = { id: obj.id, mx: t0.clientX, my: t0.clientY, ox: obj.x, oy: obj.y };
+                  setDraggingTextId(obj.id);
+                  function onMv(ev) {
+                    ev.preventDefault();
+                    if (!textDragStartObj.current) return;
+                    var tt = ev.touches[0]; var d = initScale.current * zoom.current;
+                    var dx = (tt.clientX - textDragStartObj.current.mx) / d;
+                    var dy = (tt.clientY - textDragStartObj.current.my) / d;
+                    setTextObjects(function(prev) { return prev.map(function(o) { return o.id === obj.id ? Object.assign({}, o, { x: textDragStartObj.current.ox + dx, y: textDragStartObj.current.oy + dy }) : o; }); });
+                  }
+                  function onUp() { setDraggingTextId(null); textDragStartObj.current = null; setTrashHover(false); window.removeEventListener("touchmove", onMv); window.removeEventListener("touchend", onUp); }
+                  window.addEventListener("touchmove", onMv, { passive: false }); window.addEventListener("touchend", onUp);
+                }}
+                onDoubleClick={function(e) { if (isActive) { e.stopPropagation(); setTextObjects(function(prev){ return prev.filter(function(o){ return o.id !== obj.id; }); }); } }}
+                title={isActive ? "Glisser pour déplacer · Double-clic pour supprimer" : ""}
+                style={{
+                  position: "absolute",
+                  left: Math.round(obj.x * ds) + "px",
+                  top: Math.round(obj.y * ds) + "px",
+                  fontSize: displayFont + "px", fontWeight: "bold", fontFamily: "Arial, sans-serif",
+                  color: obj.color,
+                  textShadow: obj.color === "#ffffff" ? "0 0 3px #000, 1px 1px 2px #000" : "1px 1px 3px rgba(0,0,0,0.55)",
+                  cursor: isActive ? (draggingTextId === obj.id ? "grabbing" : "grab") : "default",
+                  pointerEvents: isActive ? "auto" : "none",
+                  outline: isActive ? "1.5px dashed rgba(255,255,255,0.5)" : "none",
+                  outlineOffset: "3px", borderRadius: 2,
+                  userSelect: "none", touchAction: "none", whiteSpace: "nowrap",
+                  opacity: draggingTextId === obj.id ? 0.7 : 1, zIndex: 6
+                }}>
+                {obj.text}
+              </div>
+            );
+          })}
+          {/* Text input overlay */}
+          {textInput && (
+            <input ref={textInputRef} type="text" placeholder="Tapez le texte…"
+              onKeyDown={function(e){ if (e.key === "Enter") commitText(e.target.value); if (e.key === "Escape") setTextInput(null); }}
+              onBlur={function(e){ commitText(e.target.value); }}
+              style={{
+                position: "absolute", left: textInput.screenX, top: Math.max(0, textInput.screenY),
+                minWidth: 140, background: "rgba(0,0,0,0.75)", color: color,
+                border: "1.5px solid " + color, borderRadius: 4, padding: "3px 7px",
+                fontSize: fontSize + "px", fontWeight: "bold", fontFamily: "Arial, sans-serif",
+                outline: "none", zIndex: 10
+              }} />
+          )}
         </div>
       </div>
     </div>
@@ -2017,14 +2263,27 @@ function PhotoPicker({ label, hint, photos, onChange }) {
     } });
   }
   function updateNote(id, note) { onChange(photos.map(p => p.id === id ? { ...p, note } : p)); }
-  function saveAnnotation(id, dataUrl, strokes) {
-    onChange(photos.map(p => p.id === id ? { ...p, url: dataUrl, strokes } : p));
+  function saveAnnotation(id, dataUrl) {
+    const cur = latest.current;
+    cur.onChange((cur.photos || []).map(p => p.id === id ? { ...p, url: dataUrl, strokes: [] } : p));
     setAnnotating(null);
+    wgeToast("Annotation enregistrée");
   }
   const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") !== -1;
+  // Coller une image (capture d'écran, image copiée) : cliquer dans la zone photos puis Ctrl+V / Cmd+V,
+  // comme dans le briefing de chantier. Même traitement que l'ajout de fichiers (HEIC, réduction).
+  function handlePaste(e) {
+    const cd = e.clipboardData;
+    if (!cd) return;
+    let files = Array.from(cd.files || []);
+    if (!files.length) files = Array.from(cd.items || []).filter(i => i.kind === "file").map(i => i.getAsFile()).filter(Boolean);
+    if (!files.length) return;
+    e.preventDefault();
+    addFiles(files);
+  }
 
   return (
-    <div className={"pp" + (drag ? " drag" : "")}
+    <div className={"pp" + (drag ? " drag" : "")} tabIndex={0} onPaste={handlePaste} title={WGE_IS_TOUCH ? undefined : "Cliquer dans la zone puis Ctrl+V / Cmd+V pour coller une image"}
       onDragOver={e => { if (hasFiles(e)) { e.preventDefault(); if (!drag) setDrag(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false); }}
       onDrop={e => { if (hasFiles(e)) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); } }}>
@@ -2051,10 +2310,10 @@ function PhotoPicker({ label, hint, photos, onChange }) {
           <button type="button" className="pp-add no-print" onClick={() => galleryRef.current.click()} disabled={busy}><Icon name="plus" size={22} />Ajouter des photos</button>
         )}
       </div>
-      {busy ? <div className="field-hint" role="status">{busyMsg}</div> : (!WGE_IS_TOUCH && <div className="field-hint no-print">Ou glissez-déposez des images ici (tous formats, HEIC compris).</div>)}
+      {busy ? <div className="field-hint" role="status">{busyMsg}</div> : (!WGE_IS_TOUCH && <div className="field-hint no-print">Glissez-déposez ou collez des images (clic dans la zone, puis Ctrl+V / Cmd+V). Tous formats, HEIC compris.</div>)}
       <input ref={galleryRef} type="file" accept={WGE_IS_TOUCH ? WGE_IMG_ACCEPT : undefined} multiple onChange={handleFiles} style={{ display: "none" }} />
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={handleFiles} style={{ display: "none" }} />
-      {annotating && <AnnotationModal photo={annotating} onClose={() => setAnnotating(null)} onSave={(url, strokes) => saveAnnotation(annotating.id, url, strokes)} />}
+      {annotating && <AnnotationModal photo={annotating} onClose={() => setAnnotating(null)} onSave={(url) => saveAnnotation(annotating.id, url)} />}
     </div>
   );
 }
