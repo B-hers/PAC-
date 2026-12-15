@@ -352,8 +352,8 @@ button:focus:not(:focus-visible) { outline: none; }
 button:disabled { cursor: default; }
 label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 6px; }
 .w-sm { max-width: 200px; } .w-md { max-width: 360px; } .w-lg { max-width: 520px; }
-.mobile-only { display: none; }
-@media screen and (max-width: 640px) { .mobile-only { display: inline-flex; } }
+.mobile-only, .icon-btn.mobile-only { display: none; }
+@media screen and (max-width: 640px) { .mobile-only, .icon-btn.mobile-only { display: inline-flex; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
 
 /* Classes historiques (utilisées aussi par les documents imprimés : ne pas modifier) */
@@ -565,6 +565,24 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
 .sum-strip .sum-label { font-size: 12px; opacity: 0.75; }
 .sum-strip .sum-value { font-family: var(--font-head); color: var(--lime); font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sum-strip .sum-side { text-align: right; font-size: 12px; opacity: 0.8; line-height: 1.4; }
+/* Frais annexes nommés, attribués à la PAC ou au boiler (onglet Calcul du prix) */
+.annex { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 8px; }
+.annex-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.annex-t { font-weight: 700; font-size: 13.5px; }
+.annex-s { font-size: 12px; color: var(--muted); }
+.annex-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 8px; align-items: center; }
+.annex-row.two { grid-template-columns: minmax(0, 1fr) 140px auto auto; }
+.annex-amt { display: flex; align-items: center; gap: 6px; }
+.annex-amt input { max-width: none; text-align: right; }
+.annex-amt span { color: var(--muted); font-size: 13px; }
+.annex-seg button { padding: 6px 12px; font-size: 13px; }
+.annex-add { align-self: flex-start; }
+.split-totals { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+@media screen and (max-width: 640px) {
+  .annex-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .annex-row.two { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .annex-name { grid-column: 1 / -1; }
+}
 .final-box { margin-top: 14px; padding: 14px 16px; background: var(--lime); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink); font-weight: 700; }
 .final-box .v { font-family: var(--font-head); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; max-width: 520px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -657,6 +675,17 @@ label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; 
 .wg-step-dot { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--wg-lime); font-family: var(--font-head); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
 .wg-step-t { font-family: var(--font-head); font-weight: 700; font-size: 13px; margin-top: 10px; line-height: 1.3; }
 .wg-step-d { color: var(--wg-grey); font-size: 11.5px; margin-top: 3px; line-height: 1.4; }
+/* Offre PAC + boiler : prix de chaque projet (couverture et coût du projet) */
+.wg-price-split { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(45, 46, 48, 0.22); display: grid; gap: 4px; font-size: 12px; }
+.wg-price-split > div { display: flex; justify-content: space-between; gap: 12px; }
+.wg-price-split b { font-family: var(--font-head); font-weight: 800; font-size: 13.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wg-split { display: grid; gap: 8px; margin-bottom: 10px; }
+.wg-split-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 20px 12px 14px; border: 1px solid var(--wg-line); border-radius: 14px; break-inside: avoid; page-break-inside: avoid; }
+.wg-split-ico { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--wg-lime); color: var(--wg-olive); display: flex; align-items: center; justify-content: center; }
+.wg-split-txt .t { font-family: var(--font-head); font-weight: 700; font-size: 14px; }
+.wg-split-txt .d { font-size: 11.5px; color: var(--wg-grey); margin-top: 1px; }
+.wg-split-v { font-family: var(--font-head); font-weight: 800; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wg-split-v small { font-size: 12px; font-weight: 700; margin-left: 4px; }
 .wg-total { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; background: var(--wg-cream); border-radius: 14px; box-shadow: inset 6px 0 0 var(--wg-lime); margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
 .wg-total-l { font-family: var(--font-head); font-weight: 700; font-size: 14px; }
 .wg-total-v { font-family: var(--font-head); font-weight: 800; font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1431,7 +1460,11 @@ function computeDevisBreakdown(data, pricing) {
     }
   }
 
-  const fraisAnnexes = parseFloat(pricing.fraisAnnexes) || 0;
+  // Projet de chaque ligne (PAC ou boiler), puis frais annexes nommés (pricing.annexes, chacun attribué à un projet).
+  // Dossiers antérieurs sans liste : montant unique pricing.fraisAnnexes, repris tel quel.
+  lines.forEach(l => { l.section = wgeLineSection(l.key); });
+  const annexes = wgeAnnexes(data, pricing);
+  const fraisAnnexes = Array.isArray(pricing.annexes) ? annexes.reduce((s, a) => s + (parseFloat(a.montant) || 0), 0) : (parseFloat(pricing.fraisAnnexes) || 0);
   const coutTotal = coutMateriel + fraisAnnexes;
   const multiplicateur = parseFloat(pricing.multiplicateur) || 1;
   const prixVente = coutTotal * multiplicateur;
@@ -1441,7 +1474,9 @@ function computeDevisBreakdown(data, pricing) {
   const commission = marge * (commissionPct / 100);
   const prixFinal = prixVente + commission;
 
-  return { lines, coutMateriel, suppMeters, fraisAnnexes, coutTotal, multiplicateur, prixVente, marge, margePct, commissionPct, commission, prixFinal };
+  const sections = wgeSections(lines, annexes, multiplicateur, commissionPct, prixFinal);
+
+  return { lines, coutMateriel, suppMeters, fraisAnnexes, coutTotal, multiplicateur, prixVente, marge, margePct, commissionPct, commission, prixFinal, annexes, sections };
 }
 function estimCableSection(amps) {
   if (!amps) return "-";
@@ -3089,6 +3124,47 @@ function ReportTab({ data, pricing }) {
 }
 
 /* ============================== CALCUL DU PRIX ============================== */
+// Projet auquel appartient une ligne de coût : les lignes "boiler…" vont au boiler, toutes les autres à la PAC
+// (unités, main d'oeuvre, tubage, pompes de relevage, raccordement électrique, Innova).
+function wgeLineSection(key) {
+  return /^boiler(-|$)/.test(key || "") ? "boiler" : "pac";
+}
+// Projet proposé par défaut pour un nouveau frais annexe : le boiler si la PAC n'est pas au dossier.
+function wgeDefaultCible(data) {
+  return data && data.modules && !data.modules.pac && data.modules.boiler ? "boiler" : "pac";
+}
+// Frais annexes nommés, chacun attribué à la PAC ou au boiler (pricing.annexes : [{ id, label, montant, cible }]).
+// Dossiers antérieurs : un seul montant (pricing.fraisAnnexes), présenté comme un frais "Frais annexes" sans rien modifier.
+function wgeAnnexes(data, pricing) {
+  if (Array.isArray(pricing.annexes)) {
+    return pricing.annexes.map(a => ({ id: a.id, label: a.label || "", montant: a.montant, cible: a.cible === "boiler" ? "boiler" : "pac" }));
+  }
+  if (!(parseFloat(pricing.fraisAnnexes) || 0)) return [];
+  return [{ id: "ancien", label: "Frais annexes", montant: pricing.fraisAnnexes, cible: wgeDefaultCible(data) }];
+}
+// Coût et prix client de chaque projet, avec la même marge et la même commission que le total.
+// Arrondi : la PAC est arrondie à l'euro et le boiler reçoit le reste, la somme des deux vaut donc toujours le prix final affiché.
+function wgeSections(lines, annexes, multiplicateur, commissionPct, prixFinal) {
+  const finalOf = c => { const pv = c * multiplicateur; return pv + (pv - c) * (commissionPct / 100); };
+  const out = {};
+  ["pac", "boiler"].forEach(k => {
+    const ls = lines.filter(l => l.section === k);
+    const an = annexes.filter(a => a.cible === k);
+    const coutLignes = ls.reduce((s, l) => s + l.total, 0);
+    const coutAnnexes = an.reduce((s, a) => s + (parseFloat(a.montant) || 0), 0);
+    const cout = coutLignes + coutAnnexes;
+    out[k] = { key: k, lines: ls, annexes: an, coutLignes, coutAnnexes, cout, prixFinal: finalOf(cout) };
+  });
+  out.pac.prixRound = Math.round(out.pac.prixFinal);
+  out.boiler.prixRound = Math.round(prixFinal) - out.pac.prixRound;
+  return out;
+}
+
+const WGE_SECTIONS = {
+  pac: { title: "Pompe à chaleur", short: "PAC", mid: "PAC", icon: "heatpump", empty: "Aucune ligne pour le moment (onglet PAC)." },
+  boiler: { title: "Boiler thermodynamique", short: "Boiler", mid: "boiler", icon: "boiler", empty: "Aucune ligne pour le moment : choisissez le volume dans l'onglet Boiler." },
+};
+
 function PriceTab({ data, pricing, setPricing }) {
   const bd = computeDevisBreakdown(data, pricing);
   const fmt = n => (Math.round(n * 100) / 100).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -3100,6 +3176,29 @@ function PriceTab({ data, pricing, setPricing }) {
     if (val === "") delete overrides[key]; else overrides[key] = val;
     setPricing({ ...pricing, overrides });
   };
+
+  // Frais annexes : la liste nommée est enregistrée dans pricing.annexes. pricing.fraisAnnexes garde la somme,
+  // pour qu'une ancienne version de l'outil ouverte sur le même dossier calcule toujours le même prix.
+  const annexes = bd.annexes;
+  const writeAnnexes = list => ({ annexes: list, fraisAnnexes: list.reduce((s, a) => s + (parseFloat(a.montant) || 0), 0) });
+  const setAnnexes = list => setPricing(p => ({ ...p, ...writeAnnexes(list) }));
+  const updAnnexe = (id, patch) => setAnnexes(annexes.map(a => (a.id === id ? { ...a, ...patch } : a)));
+  const addAnnexe = cible => {
+    const id = "fa" + Date.now().toString(36);
+    setAnnexes(annexes.concat([{ id, label: "", montant: "", cible }]));
+    setTimeout(() => { const el = document.getElementById("annexe-" + id); if (el) el.focus(); }, 60);
+  };
+  const delAnnexe = a => {
+    const prev = annexes;
+    setAnnexes(annexes.filter(x => x.id !== a.id));
+    wgeToast(a.label ? `Frais « ${a.label} » supprimé` : "Frais annexe supprimé", { label: "Annuler", run: () => setAnnexes(prev) });
+  };
+
+  // Projets affichés : ceux du dossier, plus tout projet qui porte encore des lignes ou des frais.
+  const S = bd.sections;
+  const shown = ["pac", "boiler"].filter(k => (k === "pac" ? data.modules.pac : data.modules.boiler) || S[k].lines.length > 0 || S[k].annexes.length > 0);
+  if (shown.length === 0) shown.push(wgeDefaultCible(data));
+  const both = shown.length === 2;
 
   // Modèles retenus : lecture des choix faits dans les onglets Pompe à chaleur / Boiler.
   const modeles = [];
@@ -3126,47 +3225,24 @@ function PriceTab({ data, pricing, setPricing }) {
     }
   }
 
-  return (
-    <div className="no-print">
-      <div className="page-head">
-        <SectionHeader sub="Modèles retenus, détail des lignes de coût (modifiables) puis calcul de la marge et de la commission.">Calcul du prix</SectionHeader>
-      </div>
-
-      <div className="sum-strip" aria-live="polite">
-        <div>
-          <div className="sum-label">Prix final client (HTVA)</div>
-          <div className="sum-value">{fmtRound(bd.prixFinal)} €</div>
-        </div>
-        <div className="sum-side">
-          <div>Coût total {fmt(bd.coutTotal)} €</div>
-          <div>Marge ×{String(pricing.multiplicateur || 1).replace(".", ",")} · commission {bd.commissionPct} %</div>
-        </div>
-      </div>
-
-      <Card title="Modèles retenus">
-        {modeles.length === 0 ? (
-          <div style={{ fontSize: 12, color: MUTED }}>Aucun modèle sélectionné pour le moment (onglets Pompe à chaleur / Boiler thermo).</div>
-        ) : (
-          <table className="preview-table resp"><thead>
-            <tr><th>Type</th><th>Repère</th><th>Modèle</th><th>Caractéristiques</th></tr>
-          </thead><tbody>
-            {modeles.map((m, i) => <tr key={i}><td className="c-sub">{m.type}</td><td className="c-main">{m.repere}</td><td className="c-meta" style={{ fontWeight: 700 }}>{m.code}</td><td className="c-sub">{m.spec}</td></tr>)}
-          </tbody></table>
+  function SectionCard({ k, first }) {
+    const sec = S[k];
+    const cfg = WGE_SECTIONS[k];
+    return (
+      <Card title={cfg.title} icon={cfg.icon}>
+        {first && (
+          <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 10 }}>
+            Un tarif par défaut est calculé automatiquement pour chaque ligne. Modifiez le champ "Tarif retenu" pour surcharger manuellement une ligne :
+            elle apparaît alors avec un <span style={{ background: ORANGE_BG, color: ORANGE, fontWeight: 700, padding: "1px 6px", borderRadius: 4 }}>fond orange</span> pour la distinguer des lignes au tarif par défaut.
+          </div>
         )}
-      </Card>
-
-      <Card title="Lignes de produits et services">
-        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 10 }}>
-          Un tarif par défaut est calculé automatiquement pour chaque ligne. Modifiez le champ "Tarif retenu" pour surcharger manuellement une ligne :
-          elle apparaît alors avec un <span style={{ background: ORANGE_BG, color: ORANGE, fontWeight: 700, padding: "1px 6px", borderRadius: 4 }}>fond orange</span> pour la distinguer des lignes au tarif par défaut.
-        </div>
-        {bd.lines.length === 0 ? (
-          <div style={{ fontSize: 12, color: MUTED }}>Aucune ligne pour le moment (onglet Pompe à chaleur / Boiler).</div>
+        {sec.lines.length === 0 ? (
+          <div style={{ fontSize: 12, color: MUTED }}>{cfg.empty}</div>
         ) : (
           <table className="preview-table resp"><thead>
             <tr><th>Ligne</th><th style={{ width: "12%" }}>Réf.</th><th style={{ width: "9%" }}>Qté</th><th style={{ width: "16%" }}>Tarif par défaut</th><th style={{ width: "18%" }}>Tarif retenu</th><th style={{ width: "6%" }}></th></tr>
           </thead><tbody>
-            {bd.lines.map(l => (
+            {sec.lines.map(l => (
               <tr key={l.key} style={l.overridden ? { background: ORANGE_BG } : undefined}>
                 <td className="c-main">{l.label}{l.overridden && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, color: ORANGE }}>● modifié</span>}</td>
                 <td className="c-meta" data-l="Réf.">{l.code || "-"}</td>
@@ -3183,22 +3259,80 @@ function PriceTab({ data, pricing, setPricing }) {
             ))}
           </tbody></table>
         )}
+
+        <div className="annex">
+          <div className="annex-h">
+            <span className="annex-t">Frais annexes</span>
+            <span className="annex-s">Coût réel, hors marge (accessoires spécifiques, nacelle, suppléments…)</span>
+          </div>
+          {sec.annexes.map(a => (
+            <div className={"annex-row" + (both ? " two" : "")} key={a.id}>
+              <input id={"annexe-" + a.id} type="text" className="annex-name" placeholder="Nom du frais" value={a.label}
+                onChange={e => updAnnexe(a.id, { label: e.target.value })} aria-label="Nom du frais annexe" />
+              <div className="annex-amt">
+                <input type="number" inputMode="decimal" step="10" placeholder="0" value={a.montant}
+                  onChange={e => updAnnexe(a.id, { montant: e.target.value })} aria-label={"Montant : " + (a.label || "frais annexe")} />
+                <span>€</span>
+              </div>
+              {both && (
+                <div className="seg annex-seg" role="radiogroup" aria-label="Attribuer à">
+                  {["pac", "boiler"].map(c => (
+                    <button type="button" key={c} role="radio" aria-checked={a.cible === c} className={a.cible === c ? "on" : ""}
+                      onClick={() => updAnnexe(a.id, { cible: c })}>{WGE_SECTIONS[c].short}</button>
+                  ))}
+                </div>
+              )}
+              <button type="button" className="icon-btn annex-del" onClick={() => delAnnexe(a)} title="Supprimer ce frais" aria-label={"Supprimer le frais " + (a.label || "annexe")} style={{ width: 36, height: 36 }}><Icon name="trash" size={16} /></button>
+            </div>
+          ))}
+          <button type="button" className="btn btn-sm annex-add" onClick={() => addAnnexe(k)}><Icon name="plus" size={15} />Ajouter un frais annexe</button>
+        </div>
+
         <div className="totals" style={{ marginTop: 12 }}>
-          <div>Sous-total lignes</div><div className="r">{fmt(bd.coutMateriel)} €</div>
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <Field label="Frais annexes (accessoires spécifiques, suppléments hors lignes ci-dessus)" hint="Montant en €, coût réel, hors marge.">
-            <input type="number" inputMode="decimal" step="10" value={pricing.fraisAnnexes} onChange={e => setPricing({ ...pricing, fraisAnnexes: e.target.value })} style={{ maxWidth: 200 }} />
-          </Field>
-        </div>
-        <div className="totals" style={{ marginTop: 6, borderTop: "1px solid var(--line)", paddingTop: 8 }}>
-          <div style={{ fontWeight: 700 }}>Coût total</div><div className="r">{fmt(bd.coutTotal)} €</div>
+          <div>Lignes</div><div className="r">{fmt(sec.coutLignes)} €</div>
+          <div>Frais annexes</div><div className="r">{fmt(sec.coutAnnexes)} €</div>
+          <div style={{ fontWeight: 700, borderTop: "1px solid var(--line)", paddingTop: 6 }}>Coût {both ? cfg.mid : "total"}</div>
+          <div className="r" style={{ borderTop: "1px solid var(--line)", paddingTop: 6 }}>{fmt(sec.cout)} €</div>
+          {both && <React.Fragment><div style={{ fontWeight: 700 }}>Prix client {cfg.mid} (HTVA)</div><div className="r">{fmtRound(sec.prixRound)} €</div></React.Fragment>}
         </div>
       </Card>
+    );
+  }
+
+  return (
+    <div className="no-print">
+      <div className="page-head">
+        <SectionHeader sub={both ? "Modèles retenus, coûts de la PAC et du boiler (lignes modifiables et frais annexes), puis marge et commission." : "Modèles retenus, détail des lignes de coût (modifiables) et frais annexes, puis calcul de la marge et de la commission."}>Calcul du prix</SectionHeader>
+      </div>
+
+      <div className="sum-strip" aria-live="polite">
+        <div>
+          <div className="sum-label">Prix final client (HTVA)</div>
+          <div className="sum-value">{fmtRound(bd.prixFinal)} €</div>
+        </div>
+        <div className="sum-side">
+          {both ? <div>PAC {fmtRound(S.pac.prixRound)} € · Boiler {fmtRound(S.boiler.prixRound)} €</div> : <div>Coût total {fmt(bd.coutTotal)} €</div>}
+          <div>Marge ×{String(pricing.multiplicateur || 1).replace(".", ",")} · commission {bd.commissionPct} %</div>
+        </div>
+      </div>
+
+      <Card title="Modèles retenus">
+        {modeles.length === 0 ? (
+          <div style={{ fontSize: 12, color: MUTED }}>Aucun modèle sélectionné pour le moment (onglets Pompe à chaleur / Boiler thermo).</div>
+        ) : (
+          <table className="preview-table resp"><thead>
+            <tr><th>Type</th><th>Repère</th><th>Modèle</th><th>Caractéristiques</th></tr>
+          </thead><tbody>
+            {modeles.map((m, i) => <tr key={i}><td className="c-sub">{m.type}</td><td className="c-main">{m.repere}</td><td className="c-meta" style={{ fontWeight: 700 }}>{m.code}</td><td className="c-sub">{m.spec}</td></tr>)}
+          </tbody></table>
+        )}
+      </Card>
+
+      {shown.map((k, i) => <React.Fragment key={k}>{SectionCard({ k, first: i === 0 })}</React.Fragment>)}
 
       <Card title="Marge, commission et prix final">
         <div className="props">
-          <Field label="Multiplicateur de marge" hint="Prix de vente = coût total × multiplicateur (prix final arrondi à l'euro). Défaut : 1,4. Boutons ± : pas de 0,05. Saisie manuelle : pas de 0,001.">
+          <Field label="Multiplicateur de marge" hint={"Prix de vente = coût total × multiplicateur (prix final arrondi à l'euro). Défaut : 1,4. Boutons ± : pas de 0,05. Saisie manuelle : pas de 0,001." + (both ? " Même marge pour la PAC et le boiler." : "")}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <button type="button" title="- 0,05"
                 onClick={() => setPricing({ ...pricing, multiplicateur: Math.max(1, Math.round(((parseFloat(pricing.multiplicateur) || 1) - 0.05) * 1000) / 1000).toFixed(3) })}
@@ -3221,15 +3355,25 @@ function PriceTab({ data, pricing, setPricing }) {
           </Field>
         </div>
         <div className="totals">
+          <div>Coût total{both ? " (PAC + boiler)" : ""}</div><div className="r">{fmt(bd.coutTotal)} €</div>
           <div>Prix de vente (coût × {pricing.multiplicateur || 1})</div><div className="r">{fmt(bd.prixVente)} €</div>
           <div style={{ color: "var(--accent)" }}>Marge brute</div><div className="r" style={{ color: "var(--accent)" }}>{fmt(bd.marge)} € ({fmt(bd.margePct)}%)</div>
           <div>Commission ({bd.commissionPct}% de la marge)</div><div className="r">{fmt(bd.commission)} €</div>
         </div>
+        {both && (
+          <div className="totals split-totals">
+            <div>Prix client PAC (HTVA)</div><div className="r">{fmtRound(S.pac.prixRound)} €</div>
+            <div>Prix client boiler (HTVA)</div><div className="r">{fmtRound(S.boiler.prixRound)} €</div>
+          </div>
+        )}
         <div className="final-box">
           <div>PRIX FINAL CLIENT (HTVA)</div>
           <div className="v">{fmtRound(bd.prixFinal)} €</div>
         </div>
-        <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>Prix final arrondi à l'euro (sans décimale). Marge et commission restent internes : seul le prix final apparaît sur le devis client (onglet Devis).</div>
+        <div style={{ fontSize: 11, color: MUTED, marginTop: 6 }}>
+          Prix final arrondi à l'euro (sans décimale). Marge et commission restent internes : seul le prix final apparaît sur le devis client (onglet Devis).
+          {both && " Offre V1 : le prix de la PAC et celui du boiler y figurent séparément, leur somme vaut le prix final."}
+        </div>
       </Card>
     </div>
   );
@@ -3540,6 +3684,20 @@ const DEVIS_I18N = {
     FR: price => `Le coût total du projet, comprenant la fourniture du matériel, le matériel de raccordement, la main d'oeuvre et la mise en service, s'élève à ${price} € (HTVA).`,
     NL: price => `De totale kostprijs van het project, inclusief levering van het materiaal, aansluitmateriaal, arbeid en inbedrijfstelling, bedraagt ${price} € (excl. btw).`,
     EN: price => `The total project cost, including material supply, connection material, labour and commissioning, amounts to €${price} (excl. VAT).`,
+  },
+  // Offre PAC + boiler : prix de chaque projet, pour que le client puisse n'en retenir qu'un.
+  priceLabelBoth: { FR: "Prix de vos deux projets", NL: "Prijs van uw twee projecten", EN: "Price of your two projects" },
+  projPac: { FR: "Pompe à chaleur", NL: "Warmtepomp", EN: "Heat pump" },
+  totalBoth: { FR: "Total des deux projets", NL: "Totaal van beide projecten", EN: "Total for both projects" },
+  splitParagraph: {
+    FR: "Chaque projet est chiffré séparément et peut être réalisé seul, au prix indiqué. Chaque prix comprend la fourniture du matériel, le raccordement, la main d'oeuvre et la mise en service.",
+    NL: "Elk project wordt afzonderlijk geprijsd en kan apart worden uitgevoerd, tegen de vermelde prijs. Elke prijs omvat de levering van het materiaal, de aansluiting, de arbeid en de inbedrijfstelling.",
+    EN: "Each project is priced separately and can be carried out on its own, at the price shown. Each price includes supply of the equipment, connection, labour and commissioning.",
+  },
+  payNoteSplit: {
+    FR: "Si vous ne retenez qu'un des deux projets, l'échéancier s'applique à son prix.",
+    NL: "Als u slechts één van beide projecten kiest, geldt het betalingsschema voor de prijs van dat project.",
+    EN: "If you choose only one of the two projects, the schedule applies to its price.",
   },
   // Sociétés françaises (We Green Energy Solutions, We Green Bordeaux) : n° SIRET et TVA intracommunautaire.
   siret: { FR: "N° Siret", NL: "Siret-nr.", EN: "Siret no." },
@@ -3924,6 +4082,13 @@ function DevisTabV1({ data, pricing, setPricing }) {
   if (innovaOn) glance.push({ icon: "acunit", v: innovaRooms.length, l: t("glInnova", innovaRooms.length) });
   if (boilerSel) glance.push({ icon: "boiler", v: boilerSel.volume ? boilerSel.volume + " L" : "1", l: t("glBoiler") });
 
+  // Offre PAC + boiler : prix de chaque projet (calcul du prix, une section par projet) pour que le client puisse
+  // n'en retenir qu'un. La somme des deux vaut toujours le total affiché (le boiler absorbe l'arrondi).
+  const split = pacHas && !!boilerSel && !!bd.sections;
+  const pPac = split ? bd.sections.pac.prixRound : 0;
+  const pBoiler = split ? bd.sections.boiler.prixRound : 0;
+  const pacDesc = glance.filter(g => g.icon !== "boiler").map(g => g.v + " " + g.l).join(" · ");
+
   const steps = [{ title: t("step1T"), desc: t("step1D") }];
   if (data.modules.pac) steps.push({ title: t("rowTechVisit"), desc: t("step2D") });
   steps.push({ title: t("step3T"), desc: t("step3D") }, { title: t("rowCommissioning"), desc: t("step4D") });
@@ -4001,9 +4166,15 @@ function DevisTabV1({ data, pricing, setPricing }) {
 
             <div className="wg-price">
               <div className="wg-price-main">
-                <div className="wg-lbl">{t("priceLabel")}</div>
+                <div className="wg-lbl">{t(split ? "priceLabelBoth" : "priceLabel")}</div>
                 <div className="wg-price-v">{fmtRound(bd.prixFinal)}<small>€</small></div>
                 <div className="wg-price-sub">{t("htva")}</div>
+                {split && (
+                  <div className="wg-price-split">
+                    <div><span>{t("projPac")}</span><b>{fmtRound(pPac)} €</b></div>
+                    <div><span>{t("boilerSectionTitle")}</span><b>{fmtRound(pBoiler)} €</b></div>
+                  </div>
+                )}
               </div>
               <div className="wg-price-inc">
                 <div className="wg-lbl">{t("priceIncludes")}</div>
@@ -4138,11 +4309,35 @@ function DevisTabV1({ data, pricing, setPricing }) {
 
           {/* ---------- Coût du projet ---------- */}
           <WgSec n={++secN} title={wgStripNum(t("sec4Title"))} keep>
-            <div className="wg-total">
-              <div className="wg-total-l">{t("totalLabel")}</div>
-              <div className="wg-total-v">{fmtRound(bd.prixFinal)} €<small>{t("htva")}</small></div>
-            </div>
-            <p className="wg-p">{t(lgOn ? "sec4Paragraph" : "sec4ParagraphNoPipe", fmtRound(bd.prixFinal))}</p>
+            {split ? (
+              <React.Fragment>
+                <div className="wg-split">
+                  <div className="wg-split-row">
+                    <span className="wg-split-ico"><Icon name="heatpump" size={18} /></span>
+                    <div className="wg-split-txt"><div className="t">{t("projPac")}</div>{pacDesc && <div className="d">{pacDesc}</div>}</div>
+                    <div className="wg-split-v">{fmtRound(pPac)} €<small>{t("htva")}</small></div>
+                  </div>
+                  <div className="wg-split-row">
+                    <span className="wg-split-ico"><Icon name="boiler" size={18} /></span>
+                    <div className="wg-split-txt"><div className="t">{t("boilerSectionTitle")}</div><div className="d">{boilerSel.label}</div></div>
+                    <div className="wg-split-v">{fmtRound(pBoiler)} €<small>{t("htva")}</small></div>
+                  </div>
+                </div>
+                <div className="wg-total">
+                  <div className="wg-total-l">{t("totalBoth")}</div>
+                  <div className="wg-total-v">{fmtRound(bd.prixFinal)} €<small>{t("htva")}</small></div>
+                </div>
+                <p className="wg-p">{t("splitParagraph")}</p>
+              </React.Fragment>
+            ) : (
+              <React.Fragment>
+                <div className="wg-total">
+                  <div className="wg-total-l">{t("totalLabel")}</div>
+                  <div className="wg-total-v">{fmtRound(bd.prixFinal)} €<small>{t("htva")}</small></div>
+                </div>
+                <p className="wg-p">{t(lgOn ? "sec4Paragraph" : "sec4ParagraphNoPipe", fmtRound(bd.prixFinal))}</p>
+              </React.Fragment>
+            )}
             <WgSub icon="card">{t("payTitle")}</WgSub>
             <div className="wg-pay">
               <div className="wg-pay-bar"><div className="p1">20 %</div><div className="p2">60 %</div><div className="p3">20 %</div></div>
@@ -4152,6 +4347,7 @@ function DevisTabV1({ data, pricing, setPricing }) {
                 <div><b>{fmtRound(a3)} €</b>{t("rowCommissioning")}</div>
               </div>
             </div>
+            {split && <div className="wg-note" style={{ fontStyle: "normal" }}>{t("payNoteSplit")}</div>}
             <div className="wg-note" style={{ fontStyle: "normal" }}>{t("sec4Vat")}</div>
           </WgSec>
 
